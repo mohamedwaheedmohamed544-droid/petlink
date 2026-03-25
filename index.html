@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PetLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<script>window.GOOGLE_MAPS_API_KEY='AIzaSyChoojRTatZDxJqBn4-MC94NOmF21rN9_k';</script>
+<style>
+:root{
+  --primary:#1A3C2E;--primary-light:#2D6A4F;--accent:#F4A228;--accent2:#E8552B;
+  --cream:#FBF7F0;--sand:#F0E6D3;--text:#1A1A1A;--muted:#7A7A7A;
+  --white:#FFFFFF;--border:#E8DDD0;--danger:#E53E3E;--success:#27AE60;--info:#3182CE;
+  --radius:18px;--radius-sm:12px;
+  --shadow:0 4px 20px rgba(26,60,46,.10);--shadow-lg:0 12px 40px rgba(26,60,46,.18);
+  --nav-h:68px;--topbar-h:56px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Cairo',sans-serif;background:#111;color:var(--text);direction:rtl;}
+
+/* APP SHELL */
+#app{width:100%;height:100vh;max-width:430px;margin:0 auto;background:var(--cream);display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.4);}
+@media(min-width:431px){
+  #app{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);height:min(900px,95vh);border-radius:40px;}
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh;}
+}
+
+/* AUTH */
+.auth-screen{position:absolute;inset:0;z-index:999;background:linear-gradient(160deg,var(--primary) 0%,#0a1f15 100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:28px 24px 40px;overflow-y:auto;}
+.auth-screen.hidden{display:none;}
+.auth-logo{font-size:48px;margin-bottom:4px;margin-top:16px;}
+.auth-title{font-size:28px;font-weight:900;color:var(--white);margin-bottom:4px;}
+.auth-title span{color:var(--accent);}
+.auth-subtitle{font-size:13px;color:rgba(255,255,255,.6);margin-bottom:24px;text-align:center;}
+.auth-card{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:22px;backdrop-filter:blur(12px);}
+.auth-tabs{display:flex;background:rgba(0,0,0,.2);border-radius:12px;padding:4px;margin-bottom:18px;}
+.auth-tab{flex:1;padding:9px;border-radius:9px;border:none;background:none;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.5);cursor:pointer;transition:all .2s;}
+.auth-tab.active{background:var(--white);color:var(--primary);}
+.auth-input-group{margin-bottom:13px;}
+.auth-input-label{font-size:12px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:5px;display:block;}
+.auth-input{width:100%;padding:12px 14px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:12px;font-family:'Cairo',sans-serif;font-size:14px;color:var(--white);outline:none;direction:rtl;transition:border-color .2s;}
+.auth-input::placeholder{color:rgba(255,255,255,.35);}
+.auth-input:focus{border-color:var(--accent);}
+.auth-input.error{border-color:var(--danger);}
+.phone-input-row{display:flex;gap:8px;}
+.phone-prefix{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 12px;color:var(--white);font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:5px;}
+.auth-error{font-size:11px;color:#ff6b6b;margin-top:4px;display:none;}
+.auth-error.show{display:block;}
+.auth-btn{width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:var(--primary);font-family:'Cairo',sans-serif;font-size:15px;font-weight:900;cursor:pointer;transition:all .2s;margin-top:6px;}
+.auth-btn:hover{background:#e6941e;transform:translateY(-1px);}
+.auth-btn.loading{opacity:.7;pointer-events:none;}
+.auth-divider{text-align:center;color:rgba(255,255,255,.3);font-size:12px;margin:14px 0;position:relative;}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:rgba(255,255,255,.15);}
+.auth-divider::before{right:0;}.auth-divider::after{left:0;}
+.auth-social{display:flex;gap:8px;flex-wrap:wrap;}
+.social-btn{flex:1;min-width:120px;padding:11px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--white);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.social-btn:hover{background:rgba(255,255,255,.16);}
+.otp-row{display:flex;gap:8px;justify-content:center;margin:10px 0;}
+.otp-input{width:46px;height:54px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);text-align:center;font-size:22px;font-weight:900;color:var(--white);font-family:'Cairo',sans-serif;outline:none;}
+.otp-input:focus{border-color:var(--accent);}
+.terms-note{font-size:10px;color:rgba(255,255,255,.4);text-align:center;margin-top:12px;line-height:1.6;}
+.terms-note a{color:var(--accent);text-decoration:none;cursor:pointer;}
+.auth-back{background:none;border:none;color:rgba(255,255,255,.6);font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;padding:8px 0;margin-bottom:8px;}
+
+/* TOPBAR */
+.topbar{background:var(--primary);height:var(--topbar-h);display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex-shrink:0;position:relative;z-index:100;}
+.topbar-logo{font-size:22px;font-weight:900;color:var(--white);display:flex;align-items:center;gap:6px;}
+.topbar-logo span{color:var(--accent);}
+.topbar-actions{display:flex;gap:10px;align-items:center;}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);border:none;color:var(--white);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;position:relative;}
+.icon-btn:hover{background:rgba(255,255,255,.22);}
+.badge-dot{position:absolute;top:6px;left:6px;width:9px;height:9px;background:var(--accent);border-radius:50%;border:2px solid var(--primary);display:none;}
+.topbar-user-avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--primary);font-size:16px;font-weight:900;border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+
+/* SCROLL AREA */
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;}
+.scroll-area::-webkit-scrollbar{display:none;}
+.page{display:none;}.page.active{display:block;}
+
+/* BOTTOM NAV */
+.bottom-nav{height:var(--nav-h);background:var(--white);border-top:1px solid var(--border);display:flex;flex-shrink:0;z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,.08);}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:none;transition:all .2s;padding:6px 0;position:relative;}
+.nav-icon{font-size:22px;line-height:1;transition:transform .2s;}
+.nav-label{font-family:'Cairo',sans-serif;font-size:10px;font-weight:700;color:var(--muted);transition:color .2s;}
+.nav-item.active .nav-icon{transform:scale(1.15);}
+.nav-item.active .nav-label{color:var(--primary);}
+.nav-item.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:3px;background:var(--primary);border-radius:0 0 4px 4px;}
+
+/* HOME */
+.home-greeting{background:linear-gradient(160deg,var(--primary) 0%,#0f2a1e 100%);padding:22px 18px 28px;color:var(--white);position:relative;overflow:hidden;}
+.home-greeting::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(244,162,40,.2),transparent 70%);top:-60px;left:-40px;}
+.greeting-text{font-size:13px;color:rgba(255,255,255,.7);}
+.greeting-name{font-size:22px;font-weight:900;margin-bottom:16px;}
+.greeting-name span{color:var(--accent);}
+.search-bar{display:flex;align-items:center;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 14px;gap:8px;backdrop-filter:blur(10px);}
+.search-bar input{flex:1;background:none;border:none;color:var(--white);font-family:'Cairo',sans-serif;font-size:14px;outline:none;}
+.search-bar input::placeholder{color:rgba(255,255,255,.5);}
+.quick-row{display:flex;gap:10px;padding:18px 16px 8px;overflow-x:auto;}
+.quick-row::-webkit-scrollbar{display:none;}
+.quick-chip{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex-shrink:0;width:70px;}
+.chip-icon{width:52px;height:52px;border-radius:16px;background:var(--white);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:var(--shadow);transition:all .2s;}
+.quick-chip:hover .chip-icon,.quick-chip:active .chip-icon{background:var(--primary);transform:scale(1.05);}
+.chip-label{font-size:11px;font-weight:700;color:var(--text);text-align:center;}
+.sec-title{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 10px;}
+.sec-title h3{font-size:17px;font-weight:800;color:var(--primary);}
+.sec-title a{font-size:12px;font-weight:700;color:var(--accent);text-decoration:none;cursor:pointer;}
+.h-scroll{display:flex;gap:12px;padding:4px 16px 16px;overflow-x:auto;}
+.h-scroll::-webkit-scrollbar{display:none;}
+.vet-card{flex-shrink:0;width:200px;background:var(--white);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s;cursor:pointer;}
+.vet-card:hover{transform:translateY(-3px);}
+.vet-card-img{height:100px;background:linear-gradient(135deg,var(--sand),var(--border));display:flex;align-items:center;justify-content:center;font-size:42px;position:relative;}
+.vet-badge{position:absolute;top:8px;right:8px;background:var(--success);color:var(--white);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.vet-badge.emergency{background:var(--danger);}
+.vet-card-body{padding:12px;}
+.vet-card-body h4{font-size:14px;font-weight:800;color:var(--primary);margin-bottom:3px;}
+.vet-card-body .vet-type{font-size:11px;color:var(--muted);margin-bottom:6px;}
+.vet-rating{display:flex;align-items:center;gap:4px;font-size:12px;}
+.vet-rating .stars{color:var(--accent);font-size:11px;}
+.vet-dist{font-size:11px;color:var(--muted);margin-top:4px;}
+.promo-banner{margin:8px 16px 16px;background:linear-gradient(135deg,var(--primary),#0f2a1e);border-radius:var(--radius);padding:18px;color:var(--white);position:relative;overflow:hidden;cursor:pointer;}
+.promo-banner::after{content:'🐾';position:absolute;font-size:60px;left:14px;bottom:-8px;opacity:.15;}
+.promo-banner h4{font-size:16px;font-weight:900;margin-bottom:4px;}
+.promo-banner p{font-size:12px;color:rgba(255,255,255,.7);margin-bottom:12px;}
+.promo-price{font-size:24px;font-weight:900;color:var(--accent);}
+.promo-price span{font-size:13px;color:rgba(255,255,255,.6);font-weight:400;}
+
+/* MAP */
+.map-top{background:var(--primary);padding:14px 16px;color:var(--white);}
+.map-top h2{font-size:18px;font-weight:900;margin-bottom:10px;}
+.map-search-bar{display:flex;align-items:center;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 13px;gap:8px;}
+.map-search-bar input{flex:1;background:none;border:none;color:var(--white);font-family:'Cairo',sans-serif;font-size:13px;outline:none;}
+.map-search-bar input::placeholder{color:rgba(255,255,255,.5);}
+.filter-chips{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;background:var(--white);border-bottom:1px solid var(--border);}
+.filter-chips::-webkit-scrollbar{display:none;}
+.filter-chip{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--text);}
+.filter-chip.active,.filter-chip:hover{background:var(--primary);color:var(--white);border-color:var(--primary);}
+#google-map{width:100%;height:300px;}
+.map-results-header{padding:12px 16px 8px;display:flex;justify-content:space-between;align-items:center;}
+.map-results-header h3{font-size:15px;font-weight:800;color:var(--primary);}
+.results-count{background:var(--primary);color:var(--white);font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;}
+.place-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s;background:var(--white);}
+.place-item:hover{background:var(--cream);}
+.place-icon-wrap{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.place-icon-wrap.clinic{background:#E8F5E9;}.place-icon-wrap.store{background:#FFF3E0;}.place-icon-wrap.grooming{background:#E3F2FD;}.place-icon-wrap.emergency{background:#FFEBEE;}
+.place-info{flex:1;min-width:0;}
+.place-name{font-size:14px;font-weight:800;color:var(--primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.place-address{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.place-meta{display:flex;align-items:center;gap:8px;margin-top:5px;}
+.place-rating{font-size:11px;font-weight:700;display:flex;align-items:center;gap:3px;}
+.place-rating .star{color:var(--accent);}
+.place-open{font-size:10px;font-weight:700;}
+.place-open.open{color:var(--success);}.place-open.closed{color:var(--danger);}
+.place-actions{display:flex;flex-direction:column;gap:6px;}
+.action-mini{width:34px;height:34px;border-radius:10px;border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.action-mini.call{background:#E8F5E9;color:var(--success);}.action-mini.nav{background:#E3F2FD;color:var(--info);}
+.action-mini:hover{transform:scale(1.1);}
+.loading-places{display:flex;flex-direction:column;align-items:center;padding:30px;gap:10px;color:var(--muted);}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* PETS */
+.pets-top{background:linear-gradient(135deg,var(--primary),#0f2a1e);padding:20px 16px;color:var(--white);}
+.pets-top h2{font-size:20px;font-weight:900;margin-bottom:4px;}
+.pets-top p{font-size:13px;color:rgba(255,255,255,.7);}
+.pet-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);margin:14px 16px;overflow:hidden;box-shadow:var(--shadow);}
+.pet-card-header{display:flex;align-items:center;padding:14px;gap:12px;border-bottom:1px solid var(--border);}
+.pet-avatar{width:62px;height:62px;border-radius:50%;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:32px;border:3px solid var(--border);flex-shrink:0;}
+.pet-info h3{font-size:18px;font-weight:900;color:var(--primary);}
+.pet-info .pet-type{font-size:12px;color:var(--muted);}
+.pet-info .pet-age{font-size:12px;font-weight:700;color:var(--accent);}
+.pet-card-footer{padding:12px 14px;border-top:1px solid var(--border);display:flex;gap:8px;}
+
+/* ACADEMY */
+.academy-top{background:linear-gradient(135deg,#1a3c2e,#0f2a1e);padding:20px 16px;color:var(--white);}
+.academy-top h2{font-size:20px;font-weight:900;margin-bottom:12px;}
+.progress-bar-wrap{background:rgba(255,255,255,.15);border-radius:6px;height:6px;margin-bottom:4px;}
+.progress-bar-fill{height:100%;border-radius:6px;background:var(--accent);transition:width .5s;}
+.progress-label{font-size:11px;color:rgba(255,255,255,.7);}
+.course-cats{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;background:var(--white);border-bottom:1px solid var(--border);}
+.course-cats::-webkit-scrollbar{display:none;}
+.course-cat-btn{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--text);}
+.course-cat-btn.active,.course-cat-btn:hover{background:var(--primary);color:var(--white);border-color:var(--primary);}
+.course-card{background:var(--white);border-radius:var(--radius);margin:10px 16px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:all .2s;}
+.course-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);}
+.course-thumb{position:relative;}
+.course-img{width:100%;height:130px;background:linear-gradient(135deg,var(--sand),var(--border));display:flex;align-items:center;justify-content:center;font-size:52px;}
+.course-overlay{position:absolute;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;}
+.course-card:hover .course-overlay{opacity:1;}
+.play-btn{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.course-locked-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:var(--white);border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;}
+.course-body{padding:14px;}
+.course-tag{font-size:10px;font-weight:700;color:var(--primary-light);background:var(--sand);padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:6px;}
+.course-body h4{font-size:15px;font-weight:900;color:var(--primary);margin-bottom:5px;}
+.course-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px;}
+.course-meta{display:flex;gap:12px;align-items:center;font-size:11px;color:var(--muted);}
+.course-prog-wrap{margin-top:10px;}
+.course-prog{height:4px;background:var(--border);border-radius:4px;}
+.course-prog-fill{height:100%;border-radius:4px;background:var(--success);}
+.course-prog-label{font-size:10px;color:var(--muted);margin-top:4px;}
+
+/* LESSON PLAYER */
+.lesson-screen{position:absolute;inset:0;z-index:800;background:var(--cream);display:flex;flex-direction:column;}
+.lesson-screen.hidden{display:none;}
+.lesson-video-area{background:#000;height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--white);position:relative;flex-shrink:0;}
+.lesson-emoji{font-size:64px;margin-bottom:8px;}
+.lesson-title-bar{position:absolute;top:0;left:0;right:0;padding:12px 16px;background:linear-gradient(to bottom,rgba(0,0,0,.6),transparent);display:flex;align-items:center;gap:10px;}
+.lesson-close{background:rgba(255,255,255,.2);border:none;color:var(--white);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.lesson-title{font-size:13px;font-weight:700;color:var(--white);}
+.lesson-controls{display:flex;align-items:center;gap:16px;margin-top:8px;}
+.lesson-ctrl-btn{background:none;border:none;color:var(--white);font-size:24px;cursor:pointer;}
+.lesson-play-btn{width:52px;height:52px;border-radius:50%;background:var(--accent);border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.lesson-progress{width:100%;height:3px;background:rgba(255,255,255,.2);cursor:pointer;position:absolute;bottom:0;}
+.lesson-progress-fill{height:100%;background:var(--accent);transition:width .3s;}
+.lesson-body{flex:1;overflow-y:auto;padding:16px;}
+.lesson-body::-webkit-scrollbar{display:none;}
+.lesson-section-title{font-size:16px;font-weight:900;color:var(--primary);margin-bottom:12px;}
+.lesson-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.lesson-num{width:32px;height:32px;border-radius:50%;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--primary);flex-shrink:0;}
+.lesson-num.done{background:var(--success);color:var(--white);}
+.lesson-num.current{background:var(--primary);color:var(--white);}
+.lesson-item-info{flex:1;}
+.lesson-item-title{font-size:14px;font-weight:700;color:var(--text);}
+.lesson-item-dur{font-size:11px;color:var(--muted);margin-top:2px;}
+.lesson-item-lock{font-size:16px;color:var(--muted);}
+.lesson-complete-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border-radius:13px;border:none;background:var(--success);color:var(--white);font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:14px;width:100%;}
+
+/* COMMUNITY */
+.post-card{background:var(--white);margin:10px 16px;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow);}
+.post-header{padding:12px 14px;display:flex;gap:10px;align-items:center;}
+.post-avatar{width:38px;height:38px;border-radius:50%;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:2px solid var(--border);}
+.post-user-name{font-size:14px;font-weight:800;color:var(--primary);}
+.post-time{font-size:11px;color:var(--muted);}
+.post-body{padding:0 14px 12px;font-size:13px;color:var(--text);line-height:1.6;}
+.post-image{width:100%;height:160px;background:linear-gradient(135deg,var(--sand),var(--border));display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:10px;}
+.post-actions{padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:16px;}
+.post-action-btn{border:none;background:none;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;}
+.post-action-btn:hover{color:var(--primary);}
+
+/* ADOPTION */
+.adopt-card{background:var(--white);border-radius:var(--radius);margin:10px 16px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow);}
+.adopt-img{height:160px;background:linear-gradient(135deg,var(--sand),var(--border));display:flex;align-items:center;justify-content:center;font-size:72px;position:relative;}
+.adopt-badge{position:absolute;top:10px;right:10px;background:var(--accent);color:var(--primary);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.adopt-body{padding:14px;}
+.adopt-name{font-size:18px;font-weight:900;color:var(--primary);}
+.adopt-tags{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap;}
+.adopt-tag{background:var(--sand);color:var(--primary);font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;}
+.adopt-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* LOST & FOUND */
+.lost-card{background:var(--white);margin:10px 16px;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow);display:flex;}
+.lost-img{width:90px;background:linear-gradient(135deg,var(--sand),var(--border));display:flex;align-items:center;justify-content:center;font-size:44px;flex-shrink:0;}
+.lost-body{padding:12px;flex:1;}
+.lost-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:5px;}
+.lost-status.lost{background:#FFEBEE;color:var(--danger);}.lost-status.found{background:#E8F5E9;color:var(--success);}
+.lost-name{font-size:15px;font-weight:900;color:var(--primary);}
+.lost-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+.lost-location{font-size:11px;color:var(--info);margin-top:4px;}
+
+/* PROFILE */
+.profile-header{background:linear-gradient(160deg,var(--primary),#0a1f15);padding:28px 18px 24px;color:var(--white);display:flex;flex-direction:column;align-items:center;gap:10px;}
+.profile-avatar-wrap{position:relative;}
+.profile-avatar{width:84px;height:84px;border-radius:50%;background:var(--accent);border:4px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:var(--primary);cursor:pointer;}
+.profile-avatar-edit{position:absolute;bottom:2px;left:2px;width:26px;height:26px;border-radius:50%;background:var(--accent);border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;}
+.profile-name{font-size:22px;font-weight:900;}
+.profile-email{font-size:13px;color:rgba(255,255,255,.6);}
+.profile-badge{background:rgba(244,162,40,.2);border:1px solid rgba(244,162,40,.4);color:var(--accent);padding:4px 14px;border-radius:50px;font-size:12px;font-weight:700;}
+.profile-stats{display:flex;justify-content:space-around;background:rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-top:6px;width:100%;border:1px solid rgba(255,255,255,.12);}
+.pstat{text-align:center;}
+.pstat-num{font-size:20px;font-weight:900;color:var(--accent);}
+.pstat-label{font-size:10px;color:rgba(255,255,255,.5);}
+.profile-section{background:var(--white);margin:12px 16px;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;}
+.profile-section-title{padding:13px 16px;font-size:12px;font-weight:900;color:var(--muted);border-bottom:1px solid var(--border);letter-spacing:.5px;}
+.profile-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s;}
+.profile-row:last-child{border-bottom:none;}
+.profile-row:hover{background:var(--cream);}
+.profile-row-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.profile-row-text{flex:1;}
+.profile-row-label{font-size:14px;font-weight:700;color:var(--text);}
+.profile-row-sub{font-size:11px;color:var(--muted);}
+.profile-row-arrow{font-size:14px;color:var(--muted);}
+.premium-tag{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,var(--accent),#e6941e);color:var(--primary);padding:3px 10px;border-radius:20px;font-size:10px;font-weight:900;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border);}
+.toggle-switch{position:relative;width:44px;height:24px;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:24px;cursor:pointer;transition:.3s;}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;right:3px;top:3px;background:var(--white);border-radius:50%;transition:.3s;}
+.toggle-switch input:checked+.toggle-slider{background:var(--primary);}
+.toggle-switch input:checked+.toggle-slider::before{transform:translateX(-20px);}
+
+/* RATING */
+.rating-stars-row{display:flex;gap:6px;justify-content:center;margin:12px 0;}
+.rating-star{font-size:36px;cursor:pointer;transition:transform .15s;filter:grayscale(1);}
+.rating-star.selected{filter:grayscale(0);transform:scale(1.15);}
+.rating-star:hover{transform:scale(1.2);}
+
+/* POLICY PAGES */
+.policy-top{background:var(--primary);padding:16px 18px;color:var(--white);display:flex;align-items:center;gap:12px;}
+.policy-body{padding:20px 18px;}
+.policy-section{margin-bottom:22px;}
+.policy-section h3{font-size:16px;font-weight:900;color:var(--primary);margin-bottom:8px;}
+.policy-section p,.policy-section li{font-size:13px;color:var(--text);line-height:1.8;}
+.policy-section ul{padding-right:18px;}
+.policy-section li{margin-bottom:4px;}
+
+/* SUBSCRIPTION */
+.sub-header{background:linear-gradient(135deg,var(--primary),#0f2a1e);padding:24px 18px;color:var(--white);text-align:center;}
+.sub-header h2{font-size:24px;font-weight:900;margin-bottom:6px;}
+.sub-header p{font-size:13px;color:rgba(255,255,255,.7);}
+.sub-card{background:var(--white);margin:16px;border-radius:var(--radius);border:2px solid var(--border);overflow:hidden;box-shadow:var(--shadow-lg);}
+.sub-card.featured{border-color:var(--accent);}
+.sub-card-head{padding:20px;text-align:center;position:relative;}
+.sub-badge{background:var(--accent);color:var(--primary);font-size:10px;font-weight:900;padding:3px 12px;border-radius:20px;display:inline-block;margin-bottom:10px;}
+.sub-plan-name{font-size:20px;font-weight:900;color:var(--primary);}
+.sub-price{font-size:36px;font-weight:900;color:var(--primary);margin:6px 0;}
+.sub-price span{font-size:14px;font-weight:400;color:var(--muted);}
+.sub-features{padding:0 20px 20px;}
+.sub-feature{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.sub-feature:last-child{border-bottom:none;}
+.sub-feature-icon{flex-shrink:0;font-size:16px;}
+
+/* MODALS */
+.modal-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:flex-end;}
+.modal-overlay.open{display:flex;animation:fadeIn .2s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-sheet{width:100%;background:var(--white);border-radius:24px 24px 0 0;padding:22px 18px 32px;animation:slideUp .3s ease;max-height:90vh;overflow-y:auto;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 16px;}
+.modal-title{font-size:20px;font-weight:900;color:var(--primary);margin-bottom:16px;}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px;display:block;}
+.form-input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:11px;font-family:'Cairo',sans-serif;font-size:14px;outline:none;transition:border-color .2s;background:var(--cream);direction:rtl;}
+.form-input:focus{border-color:var(--primary);}
+.form-select{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:11px;font-family:'Cairo',sans-serif;font-size:14px;outline:none;background:var(--cream);appearance:none;direction:rtl;}
+.pay-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px;}
+.pay-opt{border:1.5px solid var(--border);border-radius:10px;padding:10px;text-align:center;cursor:pointer;font-size:12px;font-weight:700;transition:all .2s;font-family:'Cairo',sans-serif;}
+.pay-opt:hover,.pay-opt.selected{border-color:var(--primary);background:var(--primary);color:var(--white);}
+.place-detail-header{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;}
+.place-detail-icon{width:56px;height:56px;border-radius:14px;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.place-detail-info h3{font-size:18px;font-weight:900;color:var(--primary);}
+.place-detail-info p{font-size:12px;color:var(--muted);margin-top:2px;}
+.detail-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.detail-row .d-icon{font-size:18px;flex-shrink:0;width:28px;}
+.detail-row .d-label{color:var(--muted);font-size:11px;margin-bottom:2px;}
+.detail-row .d-value{color:var(--text);font-weight:600;}
+.detail-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.review-item{padding:10px 0;border-bottom:1px solid var(--border);}
+.review-author{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.review-text{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* BUTTONS */
+.btn{padding:9px 16px;border-radius:10px;border:none;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;}
+.btn-primary{background:var(--primary);color:var(--white);}.btn-primary:hover{background:var(--primary-light);}
+.btn-outline{background:transparent;border:1.5px solid var(--primary);color:var(--primary);}
+.btn-accent{background:var(--accent);color:var(--primary);}
+.btn-danger{background:var(--danger);color:var(--white);}
+.btn-success{background:var(--success);color:var(--white);}
+.btn-sm{padding:7px 12px;font-size:11px;}
+.btn-block{width:100%;justify-content:center;}
+.back-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:var(--white);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.section-top-bar{background:var(--primary);padding:16px 18px;color:var(--white);display:flex;align-items:center;gap:10px;}
+.section-top-bar h2{font-size:18px;font-weight:900;}
+.edit-profile-top{background:var(--primary);padding:16px 18px;color:var(--white);display:flex;align-items:center;gap:12px;}
+.edit-profile-title{font-size:18px;font-weight:900;}
+
+/* BOOKINGS / ORDERS */
+.booking-item{background:var(--white);margin:10px 16px;border-radius:var(--radius);border:1px solid var(--border);padding:14px;box-shadow:var(--shadow);}
+.booking-status{display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:8px;}
+.booking-status.upcoming{background:#E3F2FD;color:var(--info);}
+.booking-status.done{background:#E8F5E9;color:var(--success);}
+.booking-status.cancelled{background:#FFEBEE;color:var(--danger);}
+.booking-name{font-size:15px;font-weight:900;color:var(--primary);}
+.booking-meta{font-size:12px;color:var(--muted);margin-top:3px;}
+.booking-actions{display:flex;gap:8px;margin-top:10px;}
+.order-item{background:var(--white);margin:10px 16px;border-radius:var(--radius);border:1px solid var(--border);padding:14px;box-shadow:var(--shadow);}
+
+/* NOTIF */
+.notif-item{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);background:var(--white);cursor:pointer;transition:background .2s;}
+.notif-item.unread{background:#f0f9f4;}
+.notif-icon-wrap{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.notif-title{font-size:14px;font-weight:800;color:var(--text);}
+.notif-body{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4;}
+.notif-time{font-size:10px;color:var(--muted);margin-top:4px;}
+.divider{height:8px;background:var(--sand);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.empty-state{display:flex;flex-direction:column;align-items:center;padding:40px 20px;gap:10px;color:var(--muted);text-align:center;}
+.empty-state .e-icon{font-size:52px;}
+.empty-state h4{font-size:16px;font-weight:800;color:var(--primary);}
+.empty-state p{font-size:13px;line-height:1.5;}
+.toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:#1A1A1A;color:var(--white);padding:10px 20px;border-radius:50px;font-size:13px;font-weight:600;white-space:nowrap;z-index:1000;opacity:0;transition:all .3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ===== SPLASH ===== -->
+<div class="auth-screen" id="screen-splash">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1">
+    <div class="auth-logo">🐾</div>
+    <div class="auth-title">Pet<span>Link</span></div>
+    <div class="auth-subtitle">شبكة رعاية الحيوانات الأليفة في المملكة</div>
+    <div class="spinner" style="border-color:rgba(255,255,255,.2);border-top-color:var(--accent);width:32px;height:32px;margin-top:20px;"></div>
+  </div>
+</div>
+
+<!-- ===== AUTH ===== -->
+<div class="auth-screen hidden" id="screen-auth">
+  <div class="auth-logo">🐾</div>
+  <div class="auth-title">Pet<span>Link</span></div>
+  <div class="auth-subtitle">سجّل دخولك أو أنشئ حساباً جديداً</div>
+
+  <div class="auth-card" id="auth-main-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">حساب جديد</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <div class="auth-input-group">
+        <label class="auth-input-label">البريد الإلكتروني أو رقم الجوال</label>
+        <input class="auth-input" id="login-email" type="text" placeholder="example@email.com أو 05xxxxxxxx">
+        <div class="auth-error" id="login-email-err">الرجاء إدخال بريد أو رقم صحيح</div>
+      </div>
+      <div class="auth-input-group">
+        <label class="auth-input-label">كلمة المرور</label>
+        <input class="auth-input" id="login-pass" type="password" placeholder="••••••••">
+        <div class="auth-error" id="login-pass-err">كلمة المرور غير صحيحة</div>
+      </div>
+      <div style="text-align:left;margin-bottom:14px">
+        <a style="font-size:12px;color:var(--accent);cursor:pointer;font-weight:700" onclick="showForgotPass()">نسيت كلمة المرور؟</a>
+      </div>
+      <div class="auth-error" id="login-general-err" style="margin-bottom:10px;text-align:center;font-size:13px;"></div>
+      <button class="auth-btn" id="login-btn" onclick="doLogin()">تسجيل الدخول</button>
+      <div class="auth-divider">أو سجل بـ</div>
+      <div class="auth-social">
+        <button class="social-btn" onclick="loginWithGoogle()"><span>🔵</span> Google</button>
+        <button class="social-btn" onclick="showPhoneAuth()"><span>📱</span> رقم الجوال</button>
+        <button class="social-btn" onclick="loginAsGuest()"><span>👤</span> ضيف</button>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" style="display:none">
+      <div class="auth-input-group">
+        <label class="auth-input-label">الاسم الكامل</label>
+        <input class="auth-input" id="reg-name" type="text" placeholder="محمد العتيبي">
+        <div class="auth-error" id="reg-name-err">الرجاء إدخال الاسم</div>
+      </div>
+      <div class="auth-input-group">
+        <label class="auth-input-label">رقم الجوال</label>
+        <div class="phone-input-row">
+          <div class="phone-prefix">🇸🇦 +966</div>
+          <input class="auth-input" id="reg-phone" type="tel" placeholder="5xxxxxxxx" style="flex:1">
+        </div>
+        <div class="auth-error" id="reg-phone-err">رقم الجوال غير صحيح</div>
+      </div>
+      <div class="auth-input-group">
+        <label class="auth-input-label">البريد الإلكتروني</label>
+        <input class="auth-input" id="reg-email" type="email" placeholder="example@email.com">
+        <div class="auth-error" id="reg-email-err">البريد الإلكتروني غير صحيح</div>
+      </div>
+      <div class="auth-input-group">
+        <label class="auth-input-label">كلمة المرور</label>
+        <input class="auth-input" id="reg-pass" type="password" placeholder="8 أحرف على الأقل">
+        <div class="auth-error" id="reg-pass-err">8 أحرف على الأقل</div>
+      </div>
+      <div class="auth-input-group">
+        <label class="auth-input-label">تأكيد كلمة المرور</label>
+        <input class="auth-input" id="reg-pass2" type="password" placeholder="أعد كتابة كلمة المرور">
+        <div class="auth-error" id="reg-pass2-err">كلمتا المرور غير متطابقتين</div>
+      </div>
+      <div class="auth-error" id="reg-general-err" style="margin-bottom:10px;text-align:center;font-size:13px;"></div>
+      <button class="auth-btn" id="reg-btn" onclick="doRegister()">إنشاء الحساب</button>
+      <div class="auth-divider">أو سجل بـ</div>
+      <div class="auth-social">
+        <button class="social-btn" onclick="loginWithGoogle()"><span>🔵</span> Google</button>
+        <button class="social-btn" onclick="showPhoneAuth()"><span>📱</span> رقم الجوال</button>
+      </div>
+      <div class="terms-note">بالتسجيل أنت توافق على <a onclick="navTo('terms');closeScreen('screen-auth')">شروط الاستخدام</a> و<a onclick="navTo('privacy');closeScreen('screen-auth')">سياسة الخصوصية</a></div>
+    </div>
+  </div>
+
+  <!-- PHONE AUTH PANEL -->
+  <div class="auth-card" id="phone-auth-card" style="display:none;margin-top:12px">
+    <button class="auth-back" onclick="hidePhoneAuth()">‹ رجوع</button>
+    <div id="phone-step-1">
+      <div style="font-size:15px;font-weight:900;color:var(--white);margin-bottom:14px">التسجيل برقم الجوال</div>
+      <div class="auth-input-group">
+        <label class="auth-input-label">رقم الجوال</label>
+        <div class="phone-input-row">
+          <div class="phone-prefix">🇸🇦 +966</div>
+          <input class="auth-input" id="otp-phone" type="tel" placeholder="5xxxxxxxx" style="flex:1">
+        </div>
+      </div>
+      <button class="auth-btn" onclick="sendOTP()">إرسال رمز التحقق</button>
+    </div>
+    <div id="phone-step-2" style="display:none">
+      <div style="font-size:15px;font-weight:900;color:var(--white);margin-bottom:6px">رمز التحقق</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.6);margin-bottom:14px">تم إرسال الرمز إلى جوالك (تجريبي: 1234)</div>
+      <div class="otp-row">
+        <input class="otp-input" id="otp-1" maxlength="1" oninput="otpNext(this,'otp-2')">
+        <input class="otp-input" id="otp-2" maxlength="1" oninput="otpNext(this,'otp-3')">
+        <input class="otp-input" id="otp-3" maxlength="1" oninput="otpNext(this,'otp-4')">
+        <input class="otp-input" id="otp-4" maxlength="1" oninput="otpNext(this,null)">
+      </div>
+      <button class="auth-btn" onclick="verifyOTP()">تحقق</button>
+      <div style="text-align:center;margin-top:10px"><a style="font-size:12px;color:var(--accent);cursor:pointer" onclick="sendOTP()">إعادة الإرسال</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON PLAYER ===== -->
+<div class="lesson-screen hidden" id="lesson-screen">
+  <div class="lesson-video-area" id="lesson-video">
+    <div class="lesson-title-bar">
+      <button class="lesson-close" onclick="closeLesson()">✕</button>
+      <span class="lesson-title" id="lesson-title-bar">عنوان الدرس</span>
+    </div>
+    <div class="lesson-emoji" id="lesson-emoji">🐱</div>
+    <div id="lesson-now-title" style="font-size:13px;color:rgba(255,255,255,.8);margin-bottom:10px">الدرس 1</div>
+    <div class="lesson-controls">
+      <button class="lesson-ctrl-btn" onclick="lessonPrev()">⏮</button>
+      <button class="lesson-play-btn" id="lesson-play-btn" onclick="togglePlay()">▶</button>
+      <button class="lesson-ctrl-btn" onclick="lessonNext()">⏭</button>
+    </div>
+    <div class="lesson-progress" onclick="seekLesson(event)">
+      <div class="lesson-progress-fill" id="lesson-progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="lesson-body">
+    <div class="lesson-section-title" id="lesson-course-name">اسم الدورة</div>
+    <div id="lesson-list"></div>
+    <button class="lesson-complete-btn" id="lesson-complete-btn" onclick="completeLesson()">✅ إكمال هذا الدرس</button>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="main-app" style="display:none;flex-direction:column;height:100%;">
+
+  <div class="topbar">
+    <div class="topbar-logo">🐾 Pet<span>Link</span></div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="navTo('notifications')">🔔<span class="badge-dot" id="notif-dot"></span></button>
+      <div class="topbar-user-avatar" id="topbar-avatar" onclick="navTo('profile')">م</div>
+    </div>
+  </div>
+
+  <div class="scroll-area" id="scroll-area">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="home-greeting">
+        <div class="greeting-text">مرحباً،</div>
+        <div class="greeting-name" id="home-greeting-name">مستخدم <span>PetLink</span> 🐾</div>
+        <div class="search-bar"><span>🔍</span><input type="text" placeholder="ابحث عن عيادة، دورة، خدمة..."></div>
+      </div>
+      <div class="quick-row">
+        <div class="quick-chip" onclick="navTo('map')"><div class="chip-icon">🏥</div><div class="chip-label">عيادات</div></div>
+        <div class="quick-chip" onclick="navTo('academy')"><div class="chip-icon">📚</div><div class="chip-label">أكاديمية</div></div>
+        <div class="quick-chip" onclick="navTo('adoption')"><div class="chip-icon">💚</div><div class="chip-label">تبني</div></div>
+        <div class="quick-chip" onclick="navTo('lost')"><div class="chip-icon">🔍</div><div class="chip-label">مفقودات</div></div>
+        <div class="quick-chip" onclick="navTo('community')"><div class="chip-icon">👥</div><div class="chip-label">مجتمع</div></div>
+        <div class="quick-chip" onclick="openModal('booking-modal')"><div class="chip-icon">📅</div><div class="chip-label">حجز</div></div>
+        <div class="quick-chip" onclick="openModal('rating-modal')"><div class="chip-icon">⭐</div><div class="chip-label">تقييم</div></div>
+      </div>
+      <div class="sec-title"><h3>🏥 أقرب العيادات</h3><a onclick="navTo('map')">عرض الكل</a></div>
+      <div class="h-scroll" id="home-vets"><div style="display:flex;align-items:center;gap:8px;padding:10px;color:var(--muted);font-size:13px;"><div class="spinner" style="width:24px;height:24px;border-width:2px;"></div>جارٍ التحميل...</div></div>
+      <div class="promo-banner" onclick="navTo('subscription')">
+        <h4>⭐ PetLink Plus</h4>
+        <p>اشترك في خطتنا الوحيدة واستمتع بجميع المزايا</p>
+        <div class="promo-price">49 <span>ريال / شهر</span></div>
+      </div>
+      <div class="sec-title"><h3>📚 دورات موصى بها</h3><a onclick="navTo('academy')">عرض الكل</a></div>
+      <div class="h-scroll" id="home-courses">
+        <div class="vet-card" onclick="openCourse(0)"><div class="vet-card-img">🐱</div><div class="vet-card-body"><h4>رعاية القطط الفارسية</h4><div class="vet-type">قطط · 3 ساعات</div><div class="vet-rating"><span class="stars">⭐</span>4.8</div></div></div>
+        <div class="vet-card" onclick="openCourse(1)"><div class="vet-card-img">🐶</div><div class="vet-card-body"><h4>تدريب الكلاب للمبتدئين</h4><div class="vet-type">كلاب · 4 ساعات</div><div class="vet-rating"><span class="stars">⭐</span>4.7</div></div></div>
+        <div class="vet-card" onclick="openCourse(2)"><div class="vet-card-img">🐦</div><div class="vet-card-body"><h4>تربية الطيور في المنزل</h4><div class="vet-type">طيور · 2 ساعة</div><div class="vet-rating"><span class="stars">⭐</span>4.6</div></div></div>
+      </div>
+      <div style="height:16px;"></div>
+    </div>
+
+    <!-- MAP -->
+    <div class="page" id="page-map">
+      <div class="map-top"><h2>🗺️ اكتشف الأماكن القريبة</h2><div class="map-search-bar"><span>🔍</span><input type="text" id="map-search-input" placeholder="ابحث..."></div></div>
+      <div class="filter-chips">
+        <div class="filter-chip active" onclick="setFilter('clinic')" data-filter="clinic">🏥 عيادات</div>
+        <div class="filter-chip" onclick="setFilter('grooming')" data-filter="grooming">✂️ تجميل</div>
+        <div class="filter-chip" onclick="setFilter('emergency')" data-filter="emergency">🚨 طوارئ</div>
+        <div class="filter-chip" onclick="setFilter('all')" data-filter="all">📍 الكل</div>
+      </div>
+      <div id="google-map"></div>
+      <div class="map-results-header"><h3 id="results-title">نتائج العيادات</h3><span class="results-count" id="results-count">0</span></div>
+      <div id="places-list"><div class="loading-places"><div class="spinner"></div><span>جارٍ جلب الأماكن...</span></div></div>
+    </div>
+
+    <!-- PETS -->
+    <div class="page" id="page-pets">
+      <div class="pets-top"><h2>🐾 حيواناتي</h2><p>إدارة وصحة حيواناتك الأليفة</p></div>
+      <div id="my-pets-list"></div>
+      <div style="padding:10px 16px 16px"><button class="btn btn-accent btn-block" onclick="openModal('add-pet-modal')">+ إضافة حيوان جديد</button></div>
+    </div>
+
+    <!-- ACADEMY -->
+    <div class="page" id="page-academy">
+      <div class="academy-top">
+        <h2>📚 أكاديمية PetLink</h2>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="academy-progress-bar" style="width:0%"></div></div>
+        <div class="progress-label" id="academy-progress-label">0% مكتمل</div>
+      </div>
+      <div class="course-cats">
+        <button class="course-cat-btn active" onclick="filterCourses('all',this)">🔸 الكل</button>
+        <button class="course-cat-btn" onclick="filterCourses('cat',this)">🐱 قطط</button>
+        <button class="course-cat-btn" onclick="filterCourses('dog',this)">🐶 كلاب</button>
+        <button class="course-cat-btn" onclick="filterCourses('bird',this)">🐦 طيور</button>
+        <button class="course-cat-btn" onclick="filterCourses('rabbit',this)">🐰 أرانب</button>
+        <button class="course-cat-btn" onclick="filterCourses('fish',this)">🐟 أسماك</button>
+        <button class="course-cat-btn" onclick="filterCourses('firstaid',this)">🩺 إسعافات</button>
+      </div>
+      <div id="courses-list" style="padding-bottom:16px;"></div>
+    </div>
+
+    <!-- COMMUNITY -->
+    <div class="page" id="page-community">
+      <div style="background:var(--primary);padding:18px 16px;color:var(--white)"><h2 style="font-size:20px;font-weight:900;margin-bottom:4px">👥 المجتمع</h2><p style="font-size:13px;color:rgba(255,255,255,.7)">تواصل مع عشاق الحيوانات</p></div>
+      <div style="padding:10px 16px 6px;display:flex;gap:8px"><button class="btn btn-accent btn-sm" onclick="openModal('new-post-modal')">+ منشور جديد</button><button class="btn btn-outline btn-sm">🔥 الأكثر تفاعلاً</button></div>
+      <div class="post-card"><div class="post-header"><div class="post-avatar">👨</div><div><div class="post-user-name">محمد العتيبي</div><div class="post-time">منذ ساعتين</div></div></div><div class="post-body">قطتي كوكي ولدت ثلاثة قطط صغيرة! 🎉 كلهم بصحة جيدة والحمد لله. هل من يريد التبني؟</div><div class="post-actions"><button class="post-action-btn">❤️ 24</button><button class="post-action-btn">💬 8 تعليق</button><button class="post-action-btn">🔗 مشاركة</button></div></div>
+      <div class="post-card"><div class="post-header"><div class="post-avatar">👩</div><div><div class="post-user-name">سارة الغامدي</div><div class="post-time">منذ 4 ساعات</div></div></div><div class="post-image">🐰</div><div class="post-body">أرنبي الصغير تعلم خدعة جديدة! يقفز على الكرسي بأمر! 🐰✨</div><div class="post-actions"><button class="post-action-btn">❤️ 67</button><button class="post-action-btn">💬 15 تعليق</button><button class="post-action-btn">🔗 مشاركة</button></div></div>
+      <div style="height:16px;"></div>
+    </div>
+
+    <!-- ADOPTION -->
+    <div class="page" id="page-adoption">
+      <div style="background:linear-gradient(135deg,var(--primary),#0f2a1e);padding:18px 16px;color:var(--white)"><h2 style="font-size:20px;font-weight:900;margin-bottom:4px">💚 التبني</h2><p style="font-size:13px;color:rgba(255,255,255,.7)">امنح حيواناً منزلاً دافئاً</p></div>
+      <div class="adopt-card"><div class="adopt-img">🐱<div class="adopt-badge">متاح</div></div><div class="adopt-body"><div class="adopt-name">ميكس الصغير</div><div class="adopt-tags"><span class="adopt-tag">قطة</span><span class="adopt-tag">6 أشهر</span><span class="adopt-tag">ملقّح</span></div><div class="adopt-desc">قطة صغيرة وديعة تحب اللعب. جاهزة للتبني.</div><div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="openModal('adopt-modal')">💚 تبنّ الآن</button><button class="btn btn-outline btn-sm">ℹ️ مزيد</button></div></div></div>
+      <div class="adopt-card"><div class="adopt-img">🐰<div class="adopt-badge">متاح</div></div><div class="adopt-body"><div class="adopt-name">باني</div><div class="adopt-tags"><span class="adopt-tag">أرنب</span><span class="adopt-tag">سنة</span><span class="adopt-tag">أنثى</span></div><div class="adopt-desc">أرنبة هولندية هادئة ومحبة للاهتمام.</div><div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="openModal('adopt-modal')">💚 تبنّ الآن</button><button class="btn btn-outline btn-sm">ℹ️ مزيد</button></div></div></div>
+      <div class="adopt-card"><div class="adopt-img">🐹<div class="adopt-badge">متاح</div></div><div class="adopt-body"><div class="adopt-name">هامي</div><div class="adopt-tags"><span class="adopt-tag">هامستر</span><span class="adopt-tag">3 أشهر</span><span class="adopt-tag">ذكر</span></div><div class="adopt-desc">هامستر ذهبي نشيط، مناسب للأطفال.</div><div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="openModal('adopt-modal')">💚 تبنّ الآن</button><button class="btn btn-outline btn-sm">ℹ️ مزيد</button></div></div></div>
+      <div style="height:16px;"></div>
+    </div>
+
+    <!-- LOST & FOUND -->
+    <div class="page" id="page-lost">
+      <div style="background:linear-gradient(135deg,#c0392b,#922b21);padding:18px 16px;color:var(--white)"><h2 style="font-size:20px;font-weight:900;margin-bottom:4px">🔍 المفقودات</h2><p style="font-size:13px;color:rgba(255,255,255,.7)">ساعد في إيجاد الحيوانات الضائعة</p></div>
+      <div style="padding:10px 16px 6px;display:flex;gap:8px"><button class="btn btn-accent btn-sm" onclick="openModal('lost-modal')">+ إبلاغ مفقود</button><button class="btn btn-outline btn-sm" style="border-color:var(--success);color:var(--success)" onclick="openModal('found-modal')">✅ وجدت حيواناً</button></div>
+      <div class="lost-card"><div class="lost-img">🐱</div><div class="lost-body"><span class="lost-status lost">مفقود</span><div class="lost-name">بيبي — قطة بيضاء</div><div class="lost-desc">قطة فارسية بيضاء بعيون زرقاء</div><div class="lost-location">📍 حي النزهة، الرياض</div><button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="showToast('تم الإبلاغ عن رؤية')">📞 تواصل</button></div></div>
+      <div style="height:16px;"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="page-profile">
+      <div class="profile-header">
+        <div class="profile-avatar-wrap"><div class="profile-avatar" id="prof-avatar-display">م</div><div class="profile-avatar-edit" onclick="navTo('edit-profile')">✏️</div></div>
+        <div class="profile-name" id="prof-name-display">اسم المستخدم</div>
+        <div class="profile-email" id="prof-email-display">email@example.com</div>
+        <div class="profile-badge" id="prof-plan-badge">عضوية مجانية</div>
+        <div class="profile-stats">
+          <div class="pstat"><div class="pstat-num" id="prof-pets-count">0</div><div class="pstat-label">حيوان</div></div>
+          <div class="pstat"><div class="pstat-num" id="prof-bookings-count">0</div><div class="pstat-label">حجز</div></div>
+          <div class="pstat"><div class="pstat-num" id="prof-courses-count">0</div><div class="pstat-label">دورة</div></div>
+        </div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-title">حسابي</div>
+        <div class="profile-row" onclick="navTo('edit-profile')"><div class="profile-row-icon" style="background:#E8F5E9">👤</div><div class="profile-row-text"><div class="profile-row-label">تعديل الملف الشخصي</div><div class="profile-row-sub">الاسم، الجوال، البريد</div></div><div class="profile-row-arrow">‹</div></div>
+        <div class="profile-row" onclick="navTo('my-bookings')"><div class="profile-row-icon" style="background:#E3F2FD">📅</div><div class="profile-row-text"><div class="profile-row-label">مواعيدي</div></div><div class="profile-row-arrow">‹</div></div>
+        <div class="profile-row" onclick="navTo('my-pets-page')"><div class="profile-row-icon" style="background:#F3E5F5">🐾</div><div class="profile-row-text"><div class="profile-row-label">حيواناتي</div><div class="profile-row-sub" id="prof-pets-sub">لا توجد حيوانات</div></div><div class="profile-row-arrow">‹</div></div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-title">الاشتراك</div>
+        <div class="profile-row" onclick="navTo('subscription')"><div class="profile-row-icon" style="background:#FFF8E1">⭐</div><div class="profile-row-text"><div class="profile-row-label">PetLink Plus</div><div class="profile-row-sub">49 ريال / شهر — كل المزايا</div></div><div class="premium-tag">ترقية</div></div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-title">الإعدادات</div>
+        <div class="toggle-row"><div style="display:flex;align-items:center;gap:10px"><div class="profile-row-icon" style="background:#E3F2FD;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;">🔔</div><div><div class="profile-row-label">الإشعارات</div></div></div><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+        <div class="profile-row" onclick="openModal('change-pass-modal')"><div class="profile-row-icon" style="background:#FFEBEE">🔒</div><div class="profile-row-text"><div class="profile-row-label">تغيير كلمة المرور</div></div><div class="profile-row-arrow">‹</div></div>
+        <div class="profile-row" onclick="openModal('rating-modal')"><div class="profile-row-icon" style="background:#FFF8E1">⭐</div><div class="profile-row-text"><div class="profile-row-label">تقييم التطبيق</div></div><div class="profile-row-arrow">‹</div></div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-title">قانوني</div>
+        <div class="profile-row" onclick="navTo('terms')"><div class="profile-row-icon" style="background:#E8F5E9">📄</div><div class="profile-row-text"><div class="profile-row-label">شروط الاستخدام</div></div><div class="profile-row-arrow">‹</div></div>
+        <div class="profile-row" onclick="navTo('privacy')"><div class="profile-row-icon" style="background:#E3F2FD">🔐</div><div class="profile-row-text"><div class="profile-row-label">سياسة الخصوصية</div></div><div class="profile-row-arrow">‹</div></div>
+        <div class="profile-row" onclick="showToast('جارٍ فتح المحادثة...')"><div class="profile-row-icon" style="background:#F3E5F5">💬</div><div class="profile-row-text"><div class="profile-row-label">تواصل مع الدعم</div></div><div class="profile-row-arrow">‹</div></div>
+      </div>
+      <div style="padding:16px"><button class="btn btn-danger btn-block" onclick="doLogout()">🚪 تسجيل الخروج</button></div>
+      <div style="text-align:center;padding:0 0 20px;font-size:11px;color:var(--muted)">PetLink v3.0 © 2025</div>
+    </div>
+
+    <!-- EDIT PROFILE -->
+    <div class="page" id="page-edit-profile">
+      <div class="edit-profile-top"><button class="back-btn" onclick="navTo('profile')">›</button><div class="edit-profile-title">تعديل الملف الشخصي</div></div>
+      <div style="padding:20px 16px">
+        <div style="display:flex;justify-content:center;margin-bottom:20px"><div class="profile-avatar" style="width:80px;height:80px;font-size:34px;cursor:default" id="edit-avatar-display">م</div></div>
+        <div class="form-group"><label class="form-label">الاسم الكامل</label><input class="form-input" id="edit-name"></div>
+        <div class="form-group"><label class="form-label">رقم الجوال</label><input class="form-input" id="edit-phone" type="tel"></div>
+        <div class="form-group"><label class="form-label">البريد الإلكتروني</label><input class="form-input" id="edit-email" type="email"></div>
+        <div class="form-group"><label class="form-label">المدينة</label><select class="form-select" id="edit-city"><option>الرياض</option><option>جدة</option><option>مكة المكرمة</option><option>المدينة المنورة</option><option>الدمام</option><option>أبها</option></select></div>
+        <div class="form-group"><label class="form-label">نبذة</label><textarea class="form-input" id="edit-bio" rows="3" placeholder="نبذة قصيرة عنك..."></textarea></div>
+        <button class="btn btn-primary btn-block" onclick="saveProfile()">💾 حفظ</button>
+      </div>
+    </div>
+
+    <!-- MY BOOKINGS -->
+    <div class="page" id="page-my-bookings"><div class="section-top-bar"><button class="back-btn" onclick="navTo('profile')">›</button><h2>📅 مواعيدي</h2></div><div id="bookings-list" style="padding:8px 0;"></div></div>
+
+    <!-- MY PETS PAGE -->
+    <div class="page" id="page-my-pets-page"><div class="section-top-bar"><button class="back-btn" onclick="navTo('profile')">›</button><h2>🐾 حيواناتي</h2></div><div id="my-pets-list2" style="padding:8px 0;"></div><div style="padding:10px 16px 16px"><button class="btn btn-accent btn-block" onclick="openModal('add-pet-modal')">+ إضافة</button></div></div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="page" id="page-notifications"><div class="section-top-bar"><button class="back-btn" onclick="navTo('home')">›</button><h2>🔔 الإشعارات</h2></div><div id="notif-list"></div></div>
+
+    <!-- SUBSCRIPTION -->
+    <div class="page" id="page-subscription">
+      <div class="section-top-bar"><button class="back-btn" onclick="navTo('profile')">›</button><h2>⭐ PetLink Plus</h2></div>
+      <div class="sub-header">
+        <h2>PetLink Plus</h2>
+        <p>خطة واحدة تشمل كل شيء</p>
+      </div>
+      <div class="sub-card featured" style="margin-top:16px">
+        <div class="sub-card-head">
+          <div class="sub-badge">الخطة الوحيدة</div>
+          <div class="sub-plan-name">PetLink Plus</div>
+          <div class="sub-price">49 <span>ريال / شهر</span></div>
+        </div>
+        <div class="sub-features">
+          <div class="sub-feature"><div class="sub-feature-icon">📅</div><div>حجز أولوية في العيادات وتذكيرات تلقائية</div></div>
+          <div class="sub-feature"><div class="sub-feature-icon">👨‍⚕️</div><div>استشارات بيطرية مجانية غير محدودة</div></div>
+          <div class="sub-feature"><div class="sub-feature-icon">📚</div><div>الوصول الكامل لجميع دورات الأكاديمية</div></div>
+          <div class="sub-feature"><div class="sub-feature-icon">🔔</div><div>تنبيهات صحية ذكية لحيواناتك</div></div>
+          <div class="sub-feature"><div class="sub-feature-icon">📍</div><div>إشعارات فورية بالمفقودات القريبة</div></div>
+          <div class="sub-feature"><div class="sub-feature-icon">🌟</div><div>شارة Plus في المجتمع وأولوية الدعم</div></div>
+        </div>
+        <div style="padding:0 20px 20px">
+          <button class="btn btn-accent btn-block" style="padding:14px;font-size:14px" onclick="subscribePlus()">اشترك الآن — 49 ريال/شهر</button>
+          <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px">يمكنك الإلغاء في أي وقت</div>
+        </div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+
+    <!-- TERMS -->
+    <div class="page" id="page-terms">
+      <div class="policy-top"><button class="back-btn" onclick="navTo('profile')">›</button><span style="font-size:17px;font-weight:900">📄 شروط الاستخدام</span></div>
+      <div class="policy-body">
+        <div class="policy-section"><h3>1. القبول والموافقة</h3><p>باستخدامك لتطبيق PetLink، فإنك توافق على الالتزام بهذه الشروط والأحكام. إذا كنت لا توافق على هذه الشروط، يرجى عدم استخدام التطبيق.</p></div>
+        <div class="policy-section"><h3>2. الخدمات المقدمة</h3><p>يوفر PetLink منصة رقمية تتيح للمستخدمين:</p><ul><li>البحث عن العيادات البيطرية والخدمات القريبة</li><li>حجز المواعيد مع الأطباء البيطريين</li><li>الوصول إلى محتوى تعليمي متعلق برعاية الحيوانات</li><li>التواصل مع مجتمع عشاق الحيوانات الأليفة</li><li>خدمات التبني والمفقودات</li></ul></div>
+        <div class="policy-section"><h3>3. حساب المستخدم</h3><p>أنت مسؤول عن الحفاظ على سرية بيانات حسابك وكلمة المرور. يجب أن تكون المعلومات المقدمة صحيحة ودقيقة. يحق لنا تعليق الحسابات التي تنتهك هذه الشروط.</p></div>
+        <div class="policy-section"><h3>4. المحتوى المنشور</h3><p>أنت المسؤول الوحيد عن المحتوى الذي تنشره. يُحظر نشر محتوى مسيء أو مضلل أو ينتهك حقوق الآخرين. نحتفظ بحق إزالة أي محتوى يخالف سياساتنا.</p></div>
+        <div class="policy-section"><h3>5. الاشتراك المدفوع</h3><p>اشتراك PetLink Plus بـ 49 ريال شهرياً يتجدد تلقائياً. يمكن الإلغاء في أي وقت قبل تاريخ التجديد. لا تُسترد الرسوم عن الفترة الحالية.</p></div>
+        <div class="policy-section"><h3>6. إخلاء المسؤولية</h3><p>المعلومات المقدمة للأغراض التوعوية فقط ولا تُغني عن استشارة طبيب بيطري. نحن لسنا مسؤولين عن أي قرارات تتخذها بناءً على محتوى التطبيق.</p></div>
+        <div class="policy-section"><h3>7. التواصل</h3><p>لأي استفسارات: support@petlink.sa</p></div>
+      </div>
+    </div>
+
+    <!-- PRIVACY -->
+    <div class="page" id="page-privacy">
+      <div class="policy-top"><button class="back-btn" onclick="navTo('profile')">›</button><span style="font-size:17px;font-weight:900">🔐 سياسة الخصوصية</span></div>
+      <div class="policy-body">
+        <div class="policy-section"><h3>1. البيانات التي نجمعها</h3><ul><li>معلومات التسجيل (الاسم، البريد، رقم الجوال)</li><li>بيانات الحيوانات الأليفة المضافة</li><li>بيانات الموقع الجغرافي (بإذنك)</li><li>سجل استخدام التطبيق والمحتوى المشاهد</li></ul></div>
+        <div class="policy-section"><h3>2. كيف نستخدم بياناتك</h3><ul><li>تقديم وتحسين خدمات التطبيق</li><li>إرسال تنبيهات متعلقة بحيواناتك</li><li>تخصيص المحتوى والتوصيات</li><li>التواصل معك بشأن حسابك وخدماتنا</li></ul></div>
+        <div class="policy-section"><h3>3. حماية بياناتك</h3><p>نستخدم تقنيات تشفير حديثة لحماية بياناتك. لا نبيع بياناتك الشخصية لأطراف ثالثة تحت أي ظرف.</p></div>
+        <div class="policy-section"><h3>4. مشاركة البيانات</h3><p>قد نشارك بياناتك مع: مزودي الخدمات البيطرية عند الحجز، الجهات الحكومية عند الطلب القانوني فقط.</p></div>
+        <div class="policy-section"><h3>5. حقوقك</h3><ul><li>الحق في الاطلاع على بياناتك</li><li>طلب تصحيح بياناتك</li><li>طلب حذف حسابك وبياناتك</li><li>سحب الموافقة على معالجة البيانات</li></ul></div>
+        <div class="policy-section"><h3>6. ملفات تعريف الارتباط</h3><p>نستخدم التخزين المحلي لحفظ بيانات الجلسة وتفضيلاتك لتحسين تجربتك.</p></div>
+        <div class="policy-section"><h3>7. التواصل</h3><p>لممارسة حقوقك أو أي استفسار: privacy@petlink.sa</p></div>
+      </div>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="navTo('home')" id="nav-home"><span class="nav-icon">🏠</span><span class="nav-label">الرئيسية</span></button>
+    <button class="nav-item" onclick="navTo('map')" id="nav-map"><span class="nav-icon">🗺️</span><span class="nav-label">الخريطة</span></button>
+    <button class="nav-item" onclick="navTo('academy')" id="nav-academy"><span class="nav-icon">📚</span><span class="nav-label">الأكاديمية</span></button>
+    <button class="nav-item" onclick="navTo('pets')" id="nav-pets"><span class="nav-icon">🐾</span><span class="nav-label">حيواناتي</span></button>
+    <button class="nav-item" onclick="navTo('profile')" id="nav-profile"><span class="nav-icon">👤</span><span class="nav-label">حسابي</span></button>
+  </div>
+
+</div><!-- /main-app -->
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- BOOKING -->
+<div class="modal-overlay" id="booking-modal" onclick="closeModal(event,'booking-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div><div class="modal-title">📅 حجز موعد</div>
+    <div class="form-group"><label class="form-label">الخدمة</label><select class="form-select" id="bk-service"><option>🏥 زيارة طبية</option><option>✂️ تجميل وعناية</option><option>💉 تطعيم</option><option>🦷 تنظيف أسنان</option></select></div>
+    <div class="form-group"><label class="form-label">الحيوان</label><select class="form-select" id="bk-pet"><option>🐱 كوكي</option><option>🐶 ريكو</option></select></div>
+    <div class="form-group"><label class="form-label">التاريخ والوقت</label><input type="datetime-local" class="form-input" id="bk-datetime"></div>
+    <div class="form-group"><label class="form-label">طريقة الدفع</label>
+      <div class="pay-options"><div class="pay-opt selected" onclick="selectPay(this)">🟢 مدى</div><div class="pay-opt" onclick="selectPay(this)">🍎 Apple Pay</div><div class="pay-opt" onclick="selectPay(this)">📱 STC Pay</div><div class="pay-opt" onclick="selectPay(this)">💳 Visa</div></div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveBooking()">✅ تأكيد الحجز</button>
+  </div>
+</div>
+
+<!-- PLACE DETAIL -->
+<div class="modal-overlay" id="place-modal" onclick="closeModal(event,'place-modal')"><div class="modal-sheet" onclick="event.stopPropagation()" id="place-modal-content"></div></div>
+
+<!-- ADD PET -->
+<div class="modal-overlay" id="add-pet-modal" onclick="closeModal(event,'add-pet-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div><div class="modal-title">🐾 إضافة حيوان جديد</div>
+    <div class="form-group"><label class="form-label">اسم الحيوان</label><input class="form-input" id="pet-name" placeholder="مثال: كوكي"></div>
+    <div class="form-group"><label class="form-label">النوع</label>
+      <select class="form-select" id="pet-type">
+        <option value="🐱">🐱 قطة</option><option value="🐶">🐶 كلب</option>
+        <option value="🐦">🐦 طائر</option><option value="🐰">🐰 أرنب</option>
+        <option value="🐹">🐹 هامستر</option><option value="🐟">🐟 سمكة</option>
+        <option value="🦎">🦎 زواحف</option><option value="🐢">🐢 سلحفاة</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">السلالة/الفصيلة</label><input class="form-input" id="pet-breed" placeholder="مثال: فارسية، هاسكي..."></div>
+    <div class="form-group"><label class="form-label">تاريخ الميلاد</label><input type="date" class="form-input" id="pet-dob"></div>
+    <button class="btn btn-accent btn-block" onclick="addPet()">إضافة</button>
+  </div>
+</div>
+
+<!-- ADOPT -->
+<div class="modal-overlay" id="adopt-modal" onclick="closeModal(event,'adopt-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div><div class="modal-title">💚 طلب تبني</div>
+    <div class="form-group"><label class="form-label">الاسم الكامل</label><input class="form-input" placeholder="اسمك"></div>
+    <div class="form-group"><label class="form-label">رقم الجوال</label><input class="form-input" type="tel" placeholder="05xxxxxxxx"></div>
+    <div class="form-group"><label class="form-label">لماذا تريد التبني؟</label><textarea class="form-input" rows="3" placeholder="اكتب سبب رغبتك في التبني..."></textarea></div>
+    <button class="btn btn-primary btn-block" onclick="showToast('✅ تم إرسال طلبك!');closeModalById('adopt-modal')">إرسال الطلب</button>
+  </div>
+</div>
+
+<!-- LOST -->
+<div class="modal-overlay" id="lost-modal" onclick="closeModal(event,'lost-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div><div class="modal-title">🔍 إبلاغ عن حيوان مفقود</div>
+    <div class="form-group"><label class="form-label">اسم الحيوان</label><input class="form-input" placeholder="اسم الحيوان"></div>
+    <div class="form-group"><label class="form-label">الوصف</label><textarea class="form-input" rows="2" placeholder="اللون، الحجم..."></textarea></div>
+    <div class="form-group"><label class="form-label">المنطقة</label><input class="form-input" placeholder="مثال: حي النزهة، الرياض"></div>
+    <div class="form-group"><label class="form-label">رقم التواصل</label><input class="form-input" type="tel" placeholder="05xxxxxxxx"></div>
+    <button class="btn btn-accent btn-block" onclick="showToast('✅ تم نشر البلاغ!');closeModalById('lost-modal')">نشر البلاغ</button>
+  </div>
+</div>
+
+<!-- FOUND -->
+<div class="modal-overlay" id="found-modal" onclick="closeModal(event,'found-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div><div class="modal-title">✅ وجدت حيواناً</div>
+    <div class="form-group"><label class="form-label">وصف الحيوان</label><textarea class="form-input" rows="2"></textarea></div>
+    <div class="form-group"><label class="form-label">المكان</label><input class="form-input"></div>
+    <div class="form-group"><label class="form-label">رقم التواصل</label><input class="form-input" type="tel"></div>
+    <button class="btn btn-primary btn-block" onclick="showToast('✅ شكراً!');closeModalById('found-modal')">إرسال</button>
+  </div>
+</div>
+
+<!-- NEW POST -->
+<div class="modal-overlay" id="new-post-modal" onclick="closeModal(event,'new-post-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div><div class="modal-title">✍️ منشور جديد</div>
+    <div class="form-group"><textarea class="form-input" rows="4" placeholder="شارك مجتمع PetLink..."></textarea></div>
+    <div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn btn-outline btn-sm">📷 صورة</button><button class="btn btn-outline btn-sm">📍 موقع</button></div>
+    <button class="btn btn-primary btn-block" onclick="showToast('✅ تم النشر!');closeModalById('new-post-modal')">نشر</button>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD -->
+<div class="modal-overlay" id="change-pass-modal" onclick="closeModal(event,'change-pass-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div><div class="modal-title">🔒 تغيير كلمة المرور</div>
+    <div class="form-group"><label class="form-label">كلمة المرور الحالية</label><input class="form-input" type="password" id="cur-pass"></div>
+    <div class="form-group"><label class="form-label">كلمة المرور الجديدة</label><input class="form-input" type="password" id="new-pass"></div>
+    <div class="form-group"><label class="form-label">تأكيد الجديدة</label><input class="form-input" type="password" id="new-pass2"></div>
+    <button class="btn btn-primary btn-block" onclick="changePassword()">حفظ</button>
+  </div>
+</div>
+
+<!-- RATING MODAL -->
+<div class="modal-overlay" id="rating-modal" onclick="closeModal(event,'rating-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div style="text-align:center">
+      <div style="font-size:40px;margin-bottom:8px">⭐</div>
+      <div class="modal-title" style="justify-content:center;margin-bottom:6px">قيّم تجربتك</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px">رأيك يساعدنا على التحسين</div>
+      <div class="rating-stars-row" id="rating-stars">
+        <span class="rating-star" onclick="selectStar(1)">⭐</span>
+        <span class="rating-star" onclick="selectStar(2)">⭐</span>
+        <span class="rating-star" onclick="selectStar(3)">⭐</span>
+        <span class="rating-star" onclick="selectStar(4)">⭐</span>
+        <span class="rating-star" onclick="selectStar(5)">⭐</span>
+      </div>
+      <div id="rating-label" style="font-size:14px;font-weight:700;color:var(--primary);min-height:22px;margin-bottom:12px"></div>
+    </div>
+    <div class="form-group"><label class="form-label">تعليقك (اختياري)</label><textarea class="form-input" id="rating-comment" rows="3" placeholder="شاركنا تجربتك..."></textarea></div>
+    <button class="btn btn-accent btn-block" id="rating-submit-btn" onclick="submitRating()" style="opacity:.5;pointer-events:none">إرسال التقييم</button>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD -->
+<div class="modal-overlay" id="forgot-modal" onclick="closeModal(event,'forgot-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div><div class="modal-title">🔑 استعادة كلمة المرور</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:14px">أدخل بريدك الإلكتروني وسنرسل لك رابط الاستعادة</div>
+    <div class="form-group"><label class="form-label">البريد الإلكتروني</label><input class="form-input" id="forgot-email" type="email" placeholder="example@email.com"></div>
+    <button class="btn btn-primary btn-block" onclick="sendResetLink()">إرسال الرابط</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ================================================================
+// DATABASE — localStorage
+// ================================================================
+const DB = {
+  getUsers(){ try{return JSON.parse(localStorage.getItem('pl_users')||'[]');}catch{return[];} },
+  saveUsers(u){ localStorage.setItem('pl_users',JSON.stringify(u)); },
+  findUser(q){ return this.getUsers().find(u=>u.email?.toLowerCase()===q.toLowerCase()||u.phone===q); },
+  addUser(u){ const l=this.getUsers();l.push(u);this.saveUsers(l); },
+  updateUser(id,data){ const l=this.getUsers(),i=l.findIndex(u=>u.id===id);if(i>-1){l[i]={...l[i],...data};this.saveUsers(l);} },
+  getSession(){ try{return JSON.parse(localStorage.getItem('pl_session'));}catch{return null;} },
+  setSession(u){ localStorage.setItem('pl_session',JSON.stringify(u)); },
+  clearSession(){ localStorage.removeItem('pl_session'); },
+  getPets(uid){ try{return JSON.parse(localStorage.getItem(`pl_pets_${uid}`)||'[]');}catch{return[];} },
+  savePets(uid,p){ localStorage.setItem(`pl_pets_${uid}`,JSON.stringify(p)); },
+  addPet(uid,p){ const l=this.getPets(uid);l.push({...p,id:Date.now()});this.savePets(uid,l); },
+  deletePet(uid,pid){ this.savePets(uid,this.getPets(uid).filter(p=>p.id!==pid)); },
+  getBookings(uid){ try{return JSON.parse(localStorage.getItem(`pl_bk_${uid}`)||'[]');}catch{return[];} },
+  addBooking(uid,b){ const l=this.getBookings(uid);l.unshift({...b,id:Date.now(),createdAt:new Date().toISOString()});localStorage.setItem(`pl_bk_${uid}`,JSON.stringify(l)); },
+  cancelBooking(uid,bid){ const l=this.getBookings(uid).map(b=>b.id===bid?{...b,status:'cancelled'}:b);localStorage.setItem(`pl_bk_${uid}`,JSON.stringify(l)); },
+  getNotifs(uid){ try{return JSON.parse(localStorage.getItem(`pl_notif_${uid}`)||'[]');}catch{return[];} },
+  addNotif(uid,n){ const l=this.getNotifs(uid);l.unshift({...n,id:Date.now(),time:new Date().toISOString(),read:false});localStorage.setItem(`pl_notif_${uid}`,JSON.stringify(l)); },
+  markRead(uid){ const l=this.getNotifs(uid).map(n=>({...n,read:true}));localStorage.setItem(`pl_notif_${uid}`,JSON.stringify(l)); },
+  getProgress(uid){ try{return JSON.parse(localStorage.getItem(`pl_prog_${uid}`)||'{}');}catch{return{};} },
+  saveProgress(uid,p){ localStorage.setItem(`pl_prog_${uid}`,JSON.stringify(p)); },
+  getRatings(){ try{return JSON.parse(localStorage.getItem('pl_ratings')||'[]');}catch{return[];} },
+  addRating(r){ const l=this.getRatings();l.unshift({...r,id:Date.now(),time:new Date().toISOString()});localStorage.setItem('pl_ratings',JSON.stringify(l)); },
+};
+
+// ================================================================
+// COURSES DATA
+// ================================================================
+const COURSES = [
+  { id:0, cat:'cat', emoji:'🐱', title:'رعاية القطط الفارسية', desc:'تعلم كيف ترعى قطتك الفارسية من التغذية حتى الصحة اليومية', hours:3, rating:4.8, lessons:[
+    {title:'مقدمة عن القطط الفارسية',dur:'12 دقيقة'},
+    {title:'التغذية الصحيحة',dur:'18 دقيقة'},
+    {title:'العناية بالشعر',dur:'15 دقيقة'},
+    {title:'الفحص الصحي الدوري',dur:'20 دقيقة'},
+    {title:'اللعب والترفيه',dur:'10 دقيقة'},
+  ]},
+  { id:1, cat:'dog', emoji:'🐶', title:'تدريب الكلاب للمبتدئين', desc:'أسس التدريب وتعليم الأوامر الأساسية لكلبك', hours:4, rating:4.7, lessons:[
+    {title:'مبادئ التدريب الإيجابي',dur:'15 دقيقة'},
+    {title:'الأوامر الأساسية: اجلس وقف',dur:'20 دقيقة'},
+    {title:'التعامل مع السلوك العدواني',dur:'25 دقيقة'},
+    {title:'التدريب على قضاء الحاجة',dur:'18 دقيقة'},
+    {title:'التدريب الاجتماعي',dur:'22 دقيقة'},
+  ]},
+  { id:2, cat:'bird', emoji:'🐦', title:'تربية الطيور في المنزل', desc:'كل ما تحتاج لمعرفته عن تربية الطيور الأليفة', hours:2, rating:4.6, lessons:[
+    {title:'اختيار الطائر المناسب',dur:'14 دقيقة'},
+    {title:'إعداد القفص',dur:'12 دقيقة'},
+    {title:'التغذية والماء',dur:'16 دقيقة'},
+    {title:'التفاعل مع طائرك',dur:'18 دقيقة'},
+  ]},
+  { id:3, cat:'rabbit', emoji:'🐰', title:'تربية الأرانب الأليفة', desc:'دليل شامل لرعاية أرنبك الأليف وتأمين بيئة صحية له', hours:2.5, rating:4.5, lessons:[
+    {title:'اختيار الأرنب المناسب',dur:'13 دقيقة'},
+    {title:'القفص والبيئة',dur:'15 دقيقة'},
+    {title:'التغذية السليمة',dur:'17 دقيقة'},
+    {title:'الرعاية الصحية',dur:'20 دقيقة'},
+  ]},
+  { id:4, cat:'fish', emoji:'🐟', title:'تربية الأسماك الزينة', desc:'تعلم إعداد الحوض واختيار الأسماك وصيانة البيئة المائية', hours:2, rating:4.4, lessons:[
+    {title:'اختيار الحوض المناسب',dur:'16 دقيقة'},
+    {title:'إعداد الماء والمرشحات',dur:'20 دقيقة'},
+    {title:'اختيار الأسماك',dur:'15 دقيقة'},
+    {title:'التغذية والرعاية اليومية',dur:'12 دقيقة'},
+  ]},
+  { id:5, cat:'firstaid', emoji:'🩺', title:'الإسعافات الأولية للحيوانات', desc:'كيف تتصرف في حالات الطوارئ وتقديم الإسعافات لحيوانك', hours:3, rating:4.9, lessons:[
+    {title:'التعرف على علامات الطوارئ',dur:'20 دقيقة'},
+    {title:'التعامل مع التسمم',dur:'18 دقيقة'},
+    {title:'علاج الجروح والكسور',dur:'22 دقيقة'},
+    {title:'حالات الاختناق',dur:'15 دقيقة'},
+    {title:'ضربة الشمس والإجهاد الحراري',dur:'16 دقيقة'},
+  ]},
+];
+
+// ================================================================
+// AUTH STATE
+// ================================================================
+let currentUser = null;
+let currentLessonCourse = null;
+let currentLessonIdx = 0;
+let lessonPlaying = false;
+let lessonTimer = null;
+let lessonProgress = 0;
+let selectedRating = 0;
+let otpPhone = '';
+
+function init(){
+  setTimeout(()=>{
+    const s = DB.getSession();
+    if(s){ const u=DB.findUser(s.email||s.id);if(u){currentUser=u;launchApp();}else{showAuth();}  }
+    else{ showAuth(); }
+    document.getElementById('screen-splash').classList.add('hidden');
+  },1200);
+}
+
+function showAuth(){ document.getElementById('screen-auth').classList.remove('hidden'); }
+function closeScreen(id){ document.getElementById(id).classList.add('hidden'); }
+
+function launchApp(){
+  document.getElementById('screen-auth').classList.add('hidden');
+  const app = document.getElementById('main-app');
+  app.style.display = 'flex';
+  refreshProfileUI();
+  renderMyPets();
+  renderCourses('all');
+  updateHomeDemo();
+  renderNotifications();
+  updateAcademyProgress();
+}
+
+// ================================================================
+// AUTH
+// ================================================================
+function switchAuthTab(t){
+  document.getElementById('tab-login').classList.toggle('active',t==='login');
+  document.getElementById('tab-register').classList.toggle('active',t==='register');
+  document.getElementById('form-login').style.display=t==='login'?'block':'none';
+  document.getElementById('form-register').style.display=t==='register'?'block':'none';
+}
+
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  clearAuthErrors(['login-email-err','login-pass-err','login-general-err']);
+  if(!email){showAuthErr('login-email-err','login-email');return;}
+  if(!pass){showAuthErr('login-pass-err','login-pass','أدخل كلمة المرور');return;}
+  const user=DB.findUser(email);
+  if(!user){document.getElementById('login-general-err').textContent='❌ لا يوجد حساب بهذا البريد أو الجوال';document.getElementById('login-general-err').classList.add('show');return;}
+  if(user.password!==btoa(pass)){showAuthErr('login-pass-err','login-pass','❌ كلمة المرور غير صحيحة');return;}
+  currentUser=user;DB.setSession(user);
+  DB.addNotif(user.id,{icon:'👋',iconBg:'#E8F5E9',title:'مرحباً بعودتك!',body:`أهلاً ${user.name}`});
+  launchApp();showToast(`أهلاً ${user.name} 👋`);
+}
+
+function doRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const phone=document.getElementById('reg-phone').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pass=document.getElementById('reg-pass').value;
+  const pass2=document.getElementById('reg-pass2').value;
+  clearAuthErrors(['reg-name-err','reg-phone-err','reg-email-err','reg-pass-err','reg-pass2-err','reg-general-err']);
+  let ok=true;
+  if(!name){showAuthErr('reg-name-err','reg-name');ok=false;}
+  if(!/^5\d{8}$/.test(phone)){showAuthErr('reg-phone-err','reg-phone');ok=false;}
+  if(!email.includes('@')){showAuthErr('reg-email-err','reg-email');ok=false;}
+  if(pass.length<8){showAuthErr('reg-pass-err','reg-pass');ok=false;}
+  if(pass!==pass2){showAuthErr('reg-pass2-err','reg-pass2');ok=false;}
+  if(!ok) return;
+  const fullPhone='0'+phone;
+  if(DB.findUser(email)||DB.findUser(fullPhone)){document.getElementById('reg-general-err').textContent='❌ يوجد حساب مسجل بهذا البريد أو الجوال';document.getElementById('reg-general-err').classList.add('show');return;}
+  const u={id:Date.now().toString(),name,phone:fullPhone,email,password:btoa(pass),city:'الرياض',bio:'',plan:'free',createdAt:new Date().toISOString()};
+  DB.addUser(u);DB.setSession(u);currentUser=u;
+  DB.addNotif(u.id,{icon:'🎉',iconBg:'#FFF8E1',title:'مرحباً في PetLink!',body:`يسعدنا انضمامك ${u.name}`});
+  launchApp();showToast('🎉 تم إنشاء حسابك!');
+}
+
+function loginWithGoogle(){
+  // تجريبي — في الإنتاج يستخدم Firebase Auth
+  const gUser={id:'google_'+Date.now(),name:'مستخدم Google',email:'google.user@gmail.com',phone:'',plan:'free',provider:'google',createdAt:new Date().toISOString()};
+  DB.addUser(gUser);DB.setSession(gUser);currentUser=gUser;
+  DB.addNotif(gUser.id,{icon:'🔵',iconBg:'#E3F2FD',title:'تسجيل دخول بـ Google',body:'مرحباً بك في PetLink'});
+  launchApp();showToast('✅ تم الدخول بـ Google');
+}
+
+function showPhoneAuth(){
+  document.getElementById('auth-main-card').style.display='none';
+  document.getElementById('phone-auth-card').style.display='block';
+}
+function hidePhoneAuth(){
+  document.getElementById('auth-main-card').style.display='block';
+  document.getElementById('phone-auth-card').style.display='none';
+}
+
+function sendOTP(){
+  const p=document.getElementById('otp-phone').value.trim();
+  if(!/^5\d{8}$/.test(p)){showToast('⚠️ أدخل رقم الجوال بشكل صحيح');return;}
+  otpPhone='0'+p;
+  document.getElementById('phone-step-1').style.display='none';
+  document.getElementById('phone-step-2').style.display='block';
+  showToast('📱 تم إرسال رمز التحقق (تجريبي: 1234)');
+}
+
+function otpNext(el,nextId){
+  if(el.value.length===1&&nextId) document.getElementById(nextId).focus();
+}
+
+function verifyOTP(){
+  const otp=[1,2,3,4].map(i=>document.getElementById(`otp-${i}`).value).join('');
+  if(otp!=='1234'){showToast('❌ رمز التحقق غير صحيح');return;}
+  let user=DB.findUser(otpPhone);
+  if(!user){
+    user={id:'phone_'+Date.now(),name:'مستخدم جديد',email:'',phone:otpPhone,plan:'free',provider:'phone',createdAt:new Date().toISOString()};
+    DB.addUser(user);
+  }
+  DB.setSession(user);currentUser=user;
+  DB.addNotif(user.id,{icon:'📱',iconBg:'#E8F5E9',title:'تسجيل دخول برقم الجوال',body:'مرحباً بك في PetLink'});
+  launchApp();showToast('✅ تم التحقق بنجاح!');
+}
+
+function loginAsGuest(){
+  currentUser={id:'guest_'+Date.now(),name:'ضيف',email:'guest@petlink.sa',phone:'',plan:'free',isGuest:true};
+  launchApp();showToast('أنت تتصفح كضيف');
+}
+
+function doLogout(){
+  DB.clearSession();currentUser=null;
+  document.getElementById('main-app').style.display='none';
+  document.getElementById('screen-auth').classList.remove('hidden');
+  document.getElementById('login-email').value='';
+  document.getElementById('login-pass').value='';
+  hidePhoneAuth();
+  showToast('تم تسجيل الخروج');
+}
+
+function showForgotPass(){ openModal('forgot-modal'); }
+function sendResetLink(){
+  const e=document.getElementById('forgot-email').value.trim();
+  if(!e.includes('@')){showToast('⚠️ أدخل بريداً صحيحاً');return;}
+  showToast('📧 تم إرسال الرابط إلى بريدك');closeModalById('forgot-modal');
+}
+
+function clearAuthErrors(ids){ ids.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');}); }
+function showAuthErr(errId,inputId,msg=null){
+  const e=document.getElementById(errId);if(e){if(msg)e.textContent=msg;e.classList.add('show');}
+  const i=document.getElementById(inputId);if(i)i.classList.add('error');
+}
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+const navIds={home:'nav-home',map:'nav-map',academy:'nav-academy',pets:'nav-pets',profile:'nav-profile'};
+function navTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(el)el.classList.add('active');
+  if(navIds[page])document.getElementById(navIds[page]).classList.add('active');
+  document.getElementById('scroll-area').scrollTop=0;
+  if(page==='map'&&!mapLoaded)loadGoogleMaps();
+  if(page==='profile')refreshProfileUI();
+  if(page==='my-bookings')renderBookings();
+  if(page==='edit-profile')loadEditProfile();
+  if(page==='notifications'){renderNotifications();DB.markRead(currentUser?.id);updateNotifDot();}
+  if(page==='academy')updateAcademyProgress();
+}
+
+// ================================================================
+// PROFILE
+// ================================================================
+function refreshProfileUI(){
+  if(!currentUser)return;
+  const u=currentUser,init=u.name?u.name[0]:'؟';
+  document.getElementById('topbar-avatar').textContent=init;
+  document.getElementById('prof-avatar-display').textContent=init;
+  document.getElementById('home-greeting-name').innerHTML=`${u.name} <span>🐾</span>`;
+  document.getElementById('prof-name-display').textContent=u.name;
+  document.getElementById('prof-email-display').textContent=u.email||u.phone||'';
+  document.getElementById('prof-plan-badge').textContent=u.plan==='plus'?'⭐ عضو Plus':'عضوية مجانية';
+  const pets=DB.getPets(u.id),bookings=DB.getBookings(u.id);
+  const prog=DB.getProgress(u.id);
+  const doneCount=Object.values(prog).filter(v=>v===true).length;
+  document.getElementById('prof-pets-count').textContent=pets.length;
+  document.getElementById('prof-bookings-count').textContent=bookings.length;
+  document.getElementById('prof-courses-count').textContent=doneCount;
+  document.getElementById('prof-pets-sub').textContent=pets.length>0?`${pets.length} حيوان مسجل`:'لا توجد حيوانات';
+  updateNotifDot();
+}
+
+function loadEditProfile(){
+  if(!currentUser)return;
+  document.getElementById('edit-avatar-display').textContent=currentUser.name?currentUser.name[0]:'؟';
+  document.getElementById('edit-name').value=currentUser.name||'';
+  document.getElementById('edit-phone').value=currentUser.phone||'';
+  document.getElementById('edit-email').value=currentUser.email||'';
+  document.getElementById('edit-bio').value=currentUser.bio||'';
+}
+
+function saveProfile(){
+  const name=document.getElementById('edit-name').value.trim();
+  if(!name){showToast('⚠️ أدخل الاسم');return;}
+  const updated={...currentUser,name,phone:document.getElementById('edit-phone').value.trim(),email:document.getElementById('edit-email').value.trim(),bio:document.getElementById('edit-bio').value.trim(),city:document.getElementById('edit-city').value};
+  DB.updateUser(currentUser.id,updated);currentUser=updated;DB.setSession(updated);
+  refreshProfileUI();showToast('✅ تم الحفظ');navTo('profile');
+}
+
+function changePassword(){
+  if(currentUser.isGuest){showToast('⚠️ الضيف لا يمكنه تغيير كلمة المرور');return;}
+  const cur=document.getElementById('cur-pass').value;
+  const newP=document.getElementById('new-pass').value;
+  const newP2=document.getElementById('new-pass2').value;
+  if(currentUser.password!==btoa(cur)){showToast('❌ كلمة المرور الحالية غير صحيحة');return;}
+  if(newP.length<8){showToast('⚠️ 8 أحرف على الأقل');return;}
+  if(newP!==newP2){showToast('❌ كلمتا المرور غير متطابقتين');return;}
+  DB.updateUser(currentUser.id,{password:btoa(newP)});
+  currentUser={...currentUser,password:btoa(newP)};DB.setSession(currentUser);
+  showToast('✅ تم تغيير كلمة المرور');closeModalById('change-pass-modal');
+}
+
+function subscribePlus(){
+  DB.updateUser(currentUser.id,{plan:'plus'});currentUser={...currentUser,plan:'plus'};DB.setSession(currentUser);
+  DB.addNotif(currentUser.id,{icon:'⭐',iconBg:'#FFF8E1',title:'مرحباً في PetLink Plus!',body:'تم تفعيل اشتراكك — استمتع بجميع المزايا'});
+  refreshProfileUI();showToast('🎉 تم الاشتراك في PetLink Plus!');navTo('profile');
+}
+
+// ================================================================
+// PETS
+// ================================================================
+function renderMyPets(){
+  if(!currentUser)return;
+  const pets=DB.getPets(currentUser.id);
+  ['my-pets-list','my-pets-list2'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    if(pets.length===0){el.innerHTML=`<div class="empty-state"><div class="e-icon">🐾</div><h4>لا يوجد حيوانات</h4><p>أضف حيوانك الأليف الأول الآن</p></div>`;return;}
+    el.innerHTML=pets.map(p=>`
+      <div class="pet-card">
+        <div class="pet-card-header">
+          <div class="pet-avatar">${p.type}</div>
+          <div class="pet-info"><h3>${p.name}</h3><div class="pet-type">${p.breed||'غير محدد'}</div><div class="pet-age">📅 ${p.dob?new Date(p.dob).toLocaleDateString('ar-SA'):'غير محدد'}</div></div>
+          <button style="background:#FFEBEE;color:var(--danger);border:none;border-radius:8px;padding:6px 10px;cursor:pointer;margin-right:auto" onclick="removePet(${p.id})">🗑️</button>
+        </div>
+        <div class="pet-card-footer">
+          <button class="btn btn-primary btn-sm" onclick="openModal('booking-modal')">📅 حجز موعد</button>
+          <button class="btn btn-outline btn-sm" onclick="showToast('السجل الطبي قريباً')">📋 السجل الطبي</button>
+        </div>
+      </div>`).join('');
+  });
+}
+
+function addPet(){
+  const name=document.getElementById('pet-name').value.trim();
+  const type=document.getElementById('pet-type').value;
+  const breed=document.getElementById('pet-breed').value.trim();
+  const dob=document.getElementById('pet-dob').value;
+  if(!name){showToast('⚠️ أدخل اسم الحيوان');return;}
+  DB.addPet(currentUser.id,{name,type,breed,dob});
+  DB.addNotif(currentUser.id,{icon:type,iconBg:'#E8F5E9',title:'تمت إضافة حيوان',body:`تم إضافة ${name}`});
+  renderMyPets();refreshProfileUI();closeModalById('add-pet-modal');
+  document.getElementById('pet-name').value='';document.getElementById('pet-breed').value='';document.getElementById('pet-dob').value='';
+  showToast(`✅ تم إضافة ${name}!`);
+}
+
+function removePet(pid){
+  DB.deletePet(currentUser.id,pid);renderMyPets();refreshProfileUI();showToast('تم الحذف');
+}
+
+// ================================================================
+// ACADEMY
+// ================================================================
+function filterCourses(cat,btn){
+  document.querySelectorAll('.course-cat-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderCourses(cat);
+}
+
+function renderCourses(cat){
+  const list=document.getElementById('courses-list');
+  if(!list)return;
+  const filtered=cat==='all'?COURSES:COURSES.filter(c=>c.cat===cat);
+  const prog=currentUser?DB.getProgress(currentUser.id):{};
+  const total=COURSES.reduce((s,c)=>s+c.lessons.length,0);
+  const done=Object.values(prog).filter(v=>v===true).length;
+  list.innerHTML=filtered.map(c=>{
+    const doneLessons=c.lessons.filter((_,i)=>prog[`${c.id}_${i}`]).length;
+    const pct=c.lessons.length>0?Math.round(doneLessons/c.lessons.length*100):0;
+    return `
+    <div class="course-card" onclick="openCourse(${c.id})">
+      <div class="course-thumb">
+        <div class="course-img">${c.emoji}</div>
+        <div class="course-overlay"><div class="play-btn">▶</div></div>
+        ${pct===0?`<div class="course-locked-badge">جديد</div>`:pct===100?`<div class="course-locked-badge" style="background:var(--success)">✅ مكتمل</div>`:''}
+      </div>
+      <div class="course-body">
+        <span class="course-tag">${catLabel(c.cat)}</span>
+        <h4>${c.title}</h4>
+        <div class="course-desc">${c.desc}</div>
+        <div class="course-meta"><span>⏱ ${c.hours} ساعة</span><span>⭐ ${c.rating}</span><span>📖 ${c.lessons.length} درس</span></div>
+        ${pct>0?`<div class="course-prog-wrap"><div class="course-prog"><div class="course-prog-fill" style="width:${pct}%"></div></div><div class="course-prog-label">${pct}% مكتمل</div></div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function catLabel(c){ return {cat:'🐱 قطط',dog:'🐶 كلاب',bird:'🐦 طيور',rabbit:'🐰 أرانب',fish:'🐟 أسماك',firstaid:'🩺 إسعافات'}[c]||c; }
+
+function openCourse(id){
+  const course=COURSES.find(c=>c.id===id);
+  if(!course)return;
+  currentLessonCourse=course;
+  currentLessonIdx=0;
+  lessonPlaying=false;
+  lessonProgress=0;
+  clearInterval(lessonTimer);
+  document.getElementById('lesson-screen').classList.remove('hidden');
+  document.getElementById('lesson-emoji').textContent=course.emoji;
+  document.getElementById('lesson-title-bar').textContent=course.title;
+  document.getElementById('lesson-course-name').textContent=course.title;
+  renderLessonList();
+  updateLessonDisplay();
+}
+
+function renderLessonList(){
+  const prog=currentUser?DB.getProgress(currentUser.id):{};
+  document.getElementById('lesson-list').innerHTML=currentLessonCourse.lessons.map((l,i)=>{
+    const done=prog[`${currentLessonCourse.id}_${i}`];
+    const isCurrent=i===currentLessonIdx;
+    return `
+    <div class="lesson-item" onclick="jumpLesson(${i})">
+      <div class="lesson-num ${done?'done':isCurrent?'current':''}">${done?'✓':i+1}</div>
+      <div class="lesson-item-info">
+        <div class="lesson-item-title">${l.title}</div>
+        <div class="lesson-item-dur">⏱ ${l.dur}</div>
+      </div>
+      ${isCurrent?'▶':''}
+    </div>`;
+  }).join('');
+}
+
+function updateLessonDisplay(){
+  const l=currentLessonCourse.lessons[currentLessonIdx];
+  document.getElementById('lesson-now-title').textContent=`الدرس ${currentLessonIdx+1}: ${l.title}`;
+  document.getElementById('lesson-play-btn').textContent=lessonPlaying?'⏸':'▶';
+  document.getElementById('lesson-progress-fill').style.width=lessonProgress+'%';
+}
+
+function togglePlay(){
+  lessonPlaying=!lessonPlaying;
+  document.getElementById('lesson-play-btn').textContent=lessonPlaying?'⏸':'▶';
+  if(lessonPlaying){
+    lessonTimer=setInterval(()=>{
+      lessonProgress=Math.min(lessonProgress+1,100);
+      document.getElementById('lesson-progress-fill').style.width=lessonProgress+'%';
+      if(lessonProgress>=100){clearInterval(lessonTimer);lessonPlaying=false;document.getElementById('lesson-play-btn').textContent='▶';}
+    },120);
+  } else { clearInterval(lessonTimer); }
+}
+
+function seekLesson(e){
+  const bar=e.currentTarget;
+  const pct=Math.round((e.offsetX/bar.offsetWidth)*100);
+  lessonProgress=pct;
+  document.getElementById('lesson-progress-fill').style.width=pct+'%';
+}
+
+function jumpLesson(i){
+  currentLessonIdx=i;lessonProgress=0;
+  clearInterval(lessonTimer);lessonPlaying=false;
+  renderLessonList();updateLessonDisplay();
+}
+
+function lessonNext(){
+  if(currentLessonIdx<currentLessonCourse.lessons.length-1){
+    currentLessonIdx++;lessonProgress=0;clearInterval(lessonTimer);lessonPlaying=false;
+    renderLessonList();updateLessonDisplay();
+  }
+}
+function lessonPrev(){
+  if(currentLessonIdx>0){
+    currentLessonIdx--;lessonProgress=0;clearInterval(lessonTimer);lessonPlaying=false;
+    renderLessonList();updateLessonDisplay();
+  }
+}
+
+function completeLesson(){
+  if(!currentUser)return;
+  const prog=DB.getProgress(currentUser.id);
+  prog[`${currentLessonCourse.id}_${currentLessonIdx}`]=true;
+  DB.saveProgress(currentUser.id,prog);
+  lessonProgress=100;document.getElementById('lesson-progress-fill').style.width='100%';
+  showToast(`✅ تم إكمال الدرس ${currentLessonIdx+1}!`);
+  const allDone=currentLessonCourse.lessons.every((_,i)=>prog[`${currentLessonCourse.id}_${i}`]);
+  if(allDone){
+    DB.addNotif(currentUser.id,{icon:'🎓',iconBg:'#E8F5E9',title:'أتممت دورة كاملة!',body:`أحسنت! لقد أكملت دورة "${currentLessonCourse.title}"`});
+    showToast('🎓 تهانينا! أكملت الدورة كاملة!');
+  }
+  renderLessonList();updateAcademyProgress();
+  if(currentLessonIdx<currentLessonCourse.lessons.length-1){ setTimeout(()=>lessonNext(),800); }
+}
+
+function updateAcademyProgress(){
+  if(!currentUser)return;
+  const prog=DB.getProgress(currentUser.id);
+  const total=COURSES.reduce((s,c)=>s+c.lessons.length,0);
+  const done=Object.values(prog).filter(v=>v===true).length;
+  const pct=total>0?Math.round(done/total*100):0;
+  const bar=document.getElementById('academy-progress-bar');
+  const lbl=document.getElementById('academy-progress-label');
+  if(bar)bar.style.width=pct+'%';
+  if(lbl)lbl.textContent=`${pct}% مكتمل (${done}/${total} درس)`;
+}
+
+function closeLesson(){
+  clearInterval(lessonTimer);lessonPlaying=false;
+  document.getElementById('lesson-screen').classList.add('hidden');
+  renderCourses('all');document.querySelectorAll('.course-cat-btn').forEach((b,i)=>{if(i===0)b.classList.add('active');else b.classList.remove('active');});
+  updateAcademyProgress();refreshProfileUI();
+}
+
+// ================================================================
+// BOOKINGS
+// ================================================================
+function saveBooking(){
+  const service=document.getElementById('bk-service').value;
+  const pet=document.getElementById('bk-pet').value;
+  const datetime=document.getElementById('bk-datetime').value;
+  if(!datetime){showToast('⚠️ اختر التاريخ والوقت');return;}
+  DB.addBooking(currentUser.id,{service,pet,datetime,status:'upcoming',clinicName:'عيادة الحيوانات الأليفة'});
+  DB.addNotif(currentUser.id,{icon:'📅',iconBg:'#E3F2FD',title:'تم تأكيد الحجز',body:`${service} بتاريخ ${new Date(datetime).toLocaleDateString('ar-SA')}`});
+  refreshProfileUI();closeModalById('booking-modal');showToast('✅ تم الحجز بنجاح!');
+}
+
+function renderBookings(){
+  if(!currentUser)return;
+  const list=DB.getBookings(currentUser.id);
+  const el=document.getElementById('bookings-list');
+  if(list.length===0){el.innerHTML=`<div class="empty-state"><div class="e-icon">📅</div><h4>لا يوجد مواعيد</h4><p>احجز موعدك الأول</p><button class="btn btn-primary" style="margin-top:10px" onclick="openModal('booking-modal')">+ حجز</button></div>`;return;}
+  el.innerHTML=list.map(b=>{
+    const sm={upcoming:{l:'قادم',c:'upcoming'},done:{l:'مكتمل',c:'done'},cancelled:{l:'ملغي',c:'cancelled'}};
+    const s=sm[b.status]||sm.upcoming;
+    return `<div class="booking-item"><span class="booking-status ${s.c}">${s.l}</span><div class="booking-name">${b.service}</div><div class="booking-meta">🐾 ${b.pet} · 🏥 ${b.clinicName} · 📅 ${b.datetime?new Date(b.datetime).toLocaleDateString('ar-SA'):'—'}</div>${b.status==='upcoming'?`<div class="booking-actions"><button class="btn btn-sm btn-outline" style="border-color:var(--danger);color:var(--danger)" onclick="cancelBooking(${b.id})">❌ إلغاء</button></div>`:''}</div>`;
+  }).join('');
+}
+
+function cancelBooking(bid){
+  DB.cancelBooking(currentUser.id,bid);DB.addNotif(currentUser.id,{icon:'❌',iconBg:'#FFEBEE',title:'تم إلغاء الموعد',body:'تم إلغاء حجزك'});
+  renderBookings();refreshProfileUI();showToast('تم الإلغاء');
+}
+
+// ================================================================
+// RATING
+// ================================================================
+function selectStar(n){
+  selectedRating=n;
+  document.querySelectorAll('.rating-star').forEach((s,i)=>{ s.classList.toggle('selected',i<n); });
+  const labels=['','ضعيف 😕','مقبول 😐','جيد 😊','جيد جداً 😄','ممتاز 🤩'];
+  document.getElementById('rating-label').textContent=labels[n]||'';
+  const btn=document.getElementById('rating-submit-btn');btn.style.opacity='1';btn.style.pointerEvents='auto';
+}
+
+function submitRating(){
+  if(!selectedRating)return;
+  const comment=document.getElementById('rating-comment').value.trim();
+  DB.addRating({userId:currentUser?.id,name:currentUser?.name||'ضيف',rating:selectedRating,comment});
+  DB.addNotif(currentUser?.id,{icon:'⭐',iconBg:'#FFF8E1',title:'شكراً على تقييمك',body:`قيّمت التطبيق بـ ${selectedRating}/5 ⭐`});
+  selectedRating=0;
+  document.querySelectorAll('.rating-star').forEach(s=>s.classList.remove('selected'));
+  document.getElementById('rating-label').textContent='';
+  document.getElementById('rating-comment').value='';
+  const btn=document.getElementById('rating-submit-btn');btn.style.opacity='.5';btn.style.pointerEvents='none';
+  closeModalById('rating-modal');showToast('⭐ شكراً على تقييمك!');
+}
+
+// ================================================================
+// NOTIFICATIONS
+// ================================================================
+function renderNotifications(){
+  if(!currentUser)return;
+  const list=DB.getNotifs(currentUser.id);
+  const el=document.getElementById('notif-list');
+  if(!el)return;
+  if(list.length===0){el.innerHTML=`<div class="empty-state"><div class="e-icon">🔔</div><h4>لا توجد إشعارات</h4></div>`;return;}
+  el.innerHTML=list.map(n=>`<div class="notif-item ${n.read?'':'unread'}"><div class="notif-icon-wrap" style="background:${n.iconBg||'#E8F5E9'}">${n.icon||'🔔'}</div><div><div class="notif-title">${n.title}</div><div class="notif-body">${n.body}</div><div class="notif-time">${timeAgo(n.time)}</div></div></div>`).join('');
+}
+
+function updateNotifDot(){
+  if(!currentUser)return;
+  const u=DB.getNotifs(currentUser.id).filter(n=>!n.read).length;
+  const dot=document.getElementById('notif-dot');
+  if(dot)dot.style.display=u>0?'block':'none';
+}
+
+function timeAgo(iso){
+  const d=Date.now()-new Date(iso).getTime();
+  const m=Math.floor(d/60000);
+  if(m<1)return'الآن';if(m<60)return`منذ ${m} دقيقة`;
+  const h=Math.floor(m/60);if(h<24)return`منذ ${h} ساعة`;
+  return`منذ ${Math.floor(h/24)} يوم`;
+}
+
+// ================================================================
+// GOOGLE MAPS
+// ================================================================
+let map=null,mapLoaded=false,placesService=null,currentFilter='clinic';
+let userLat=24.7136,userLng=46.6753;
+const filterConfig={
+  clinic:{keyword:'veterinary clinic',emoji:'🏥',label:'عيادات بيطرية',type:'clinic'},
+  grooming:{keyword:'pet grooming',emoji:'✂️',label:'صالونات تجميل',type:'grooming'},
+  emergency:{keyword:'emergency veterinary',emoji:'🚨',label:'طوارئ بيطرية',type:'emergency'},
+  all:{keyword:'pet vet animal',emoji:'📍',label:'جميع الأماكن',type:'all'},
+};
+
+function loadGoogleMaps(){
+  if(mapLoaded)return;
+  const key=window.GOOGLE_MAPS_API_KEY;
+  if(!key||key==='YOUR_API_KEY'){showDemoMode();return;}
+  const s=document.createElement('script');
+  s.src=`https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&language=ar&region=SA&callback=initMap`;
+  s.async=true;document.head.appendChild(s);mapLoaded=true;
+}
+
+window.initMap=function(){
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(pos=>{userLat=pos.coords.latitude;userLng=pos.coords.longitude;createMap();},()=>createMap());
+  else createMap();
+};
+
+function createMap(){
+  map=new google.maps.Map(document.getElementById('google-map'),{center:{lat:userLat,lng:userLng},zoom:14,mapTypeControl:false,streetViewControl:false,fullscreenControl:false});
+  new google.maps.Marker({position:{lat:userLat,lng:userLng},map,icon:{path:google.maps.SymbolPath.CIRCLE,scale:10,fillColor:'#1A3C2E',fillOpacity:1,strokeWeight:3,strokeColor:'#FFFFFF'}});
+  placesService=new google.maps.places.PlacesService(map);
+  searchNearby('clinic');
+}
+
+function searchNearby(fk){
+  if(!placesService)return;
+  const cfg=filterConfig[fk];
+  document.getElementById('results-title').textContent=cfg.label;
+  document.getElementById('places-list').innerHTML=`<div class="loading-places"><div class="spinner"></div><span>جارٍ البحث...</span></div>`;
+  document.getElementById('results-count').textContent='...';
+  if(window._markers)window._markers.forEach(m=>m.setMap(null));window._markers=[];
+  placesService.nearbySearch({location:{lat:userLat,lng:userLng},radius:5000,keyword:cfg.keyword,language:'ar'},(results,status)=>{
+    if(status===google.maps.places.PlacesServiceStatus.OK&&results)displayPlaces(results,cfg);
+    else{document.getElementById('places-list').innerHTML=`<div class="empty-state"><div class="e-icon">🔍</div><h4>لا توجد نتائج</h4></div>`;document.getElementById('results-count').textContent='0';}
+  });
+}
+
+function displayPlaces(results,cfg){
+  document.getElementById('results-count').textContent=results.length;
+  results.forEach((place,i)=>{
+    if(!place.geometry)return;
+    const m=new google.maps.Marker({position:place.geometry.location,map,title:place.name,label:{text:(i+1).toString(),color:'#FFFFFF',fontWeight:'bold',fontSize:'11px'},icon:{path:google.maps.SymbolPath.CIRCLE,scale:16,fillColor:'#1A3C2E',fillOpacity:.9,strokeWeight:2,strokeColor:'#F4A228'}});
+    window._markers=window._markers||[];window._markers.push(m);
+    m.addListener('click',()=>openPlaceDetail(place,cfg));
+  });
+  const bounds=new google.maps.LatLngBounds();
+  results.forEach(p=>{if(p.geometry)bounds.extend(p.geometry.location);});
+  bounds.extend({lat:userLat,lng:userLng});map.fitBounds(bounds);
+  document.getElementById('places-list').innerHTML=results.map(place=>{
+    const io=place.opening_hours?.open_now;const r=place.rating||'—';
+    const d=calcDist(userLat,userLng,place.geometry?.location?.lat(),place.geometry?.location?.lng());
+    return `<div class="place-item" onclick='openPlaceDetail(${JSON.stringify(place).replace(/'/g,"&#39;")},${JSON.stringify(cfg)})'>
+      <div class="place-icon-wrap ${cfg.type}"><span style="font-size:22px">${cfg.emoji}</span></div>
+      <div class="place-info"><div class="place-name">${place.name}</div><div class="place-address">${place.vicinity||''}</div>
+      <div class="place-meta"><span class="place-rating"><span class="star">⭐</span>${r}</span>${io!==undefined?`<span class="place-open ${io?'open':'closed'}">${io?'● مفتوح':'● مغلق'}</span>`:''}<span style="font-size:11px;color:var(--muted)">${d} كم</span></div></div>
+      <div class="place-actions">${place.formatted_phone_number?`<button class="action-mini call" onclick="event.stopPropagation();window.location='tel:${place.formatted_phone_number}'">📞</button>`:''}<button class="action-mini nav" onclick="event.stopPropagation();openDirections(${place.geometry?.location?.lat()},${place.geometry?.location?.lng()})">🧭</button></div>
+    </div>`;
+  }).join('');
+  updateHomeVets(results,cfg);
+}
+
+function openPlaceDetail(place,cfg){
+  const io=place.opening_hours?.open_now;const r=place.rating||'—';
+  if(placesService&&place.place_id)placesService.getDetails({placeId:place.place_id,language:'ar'},(d,s)=>renderPlaceDetail(s===google.maps.places.PlacesServiceStatus.OK?d:place,cfg,io,r));
+  else renderPlaceDetail(place,cfg,io,r);
+  openModal('place-modal');
+}
+
+function renderPlaceDetail(place,cfg,io,r){
+  const rev=place.reviews||[];
+  document.getElementById('place-modal-content').innerHTML=`
+    <div class="modal-handle"></div>
+    <div class="place-detail-header"><div class="place-detail-icon">${cfg.emoji}</div><div class="place-detail-info"><h3>${place.name}</h3><p>${place.vicinity||place.formatted_address||''}</p><div style="display:flex;align-items:center;gap:5px;margin-top:6px;font-size:13px;font-weight:700">⭐⭐⭐⭐⭐ ${r} (${place.user_ratings_total||0})</div></div></div>
+    ${place.formatted_phone_number?`<div class="detail-row"><span class="d-icon">📞</span><div><div class="d-label">الهاتف</div><div class="d-value">${place.formatted_phone_number}</div></div></div>`:''}
+    ${place.opening_hours?`<div class="detail-row"><span class="d-icon">🕐</span><div><div class="d-label">ساعات العمل</div><div class="d-value" style="color:${io?'var(--success)':'var(--danger)'}">${io?'● مفتوح الآن':'● مغلق الآن'}</div>${place.opening_hours.weekday_text?place.opening_hours.weekday_text.map(d=>`<div style="font-size:11px;color:var(--muted);margin-top:2px">${d}</div>`).join(''):''}</div></div>`:''}
+    <div class="detail-actions">${place.formatted_phone_number?`<button class="btn btn-primary" onclick="window.location='tel:${place.formatted_phone_number}'">📞 اتصل</button>`:''}<button class="btn btn-outline" onclick="openDirections(${place.geometry?.location?.lat()},${place.geometry?.location?.lng()})">🧭 اتجاهات</button><button class="btn btn-accent" onclick="openModal('booking-modal')">📅 احجز</button></div>
+    ${rev.length>0?`<div style="margin-top:16px"><h4 style="font-size:15px;font-weight:800;color:var(--primary);margin-bottom:10px">آراء الزبائن</h4>${rev.slice(0,3).map(rv=>`<div class="review-item"><div class="review-author">${rv.author_name} — ${'⭐'.repeat(rv.rating)}</div><div class="review-text">${rv.text||''}</div></div>`).join('')}</div>`:''}
+  `;
+}
+
+function openDirections(lat,lng){window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,'_blank');}
+function calcDist(a,b,c,d){if(!c||!d)return'?';const R=6371,dL=(c-a)*Math.PI/180,dN=(d-b)*Math.PI/180,x=Math.sin(dL/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dN/2)**2;return(R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))).toFixed(1);}
+
+function showDemoMode(){
+  mapLoaded=true;
+  document.getElementById('google-map').innerHTML=`<div style="width:100%;height:300px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#2e7d32"><div style="font-size:48px">🗺️</div><div style="font-size:15px;font-weight:800">الخريطة التفاعلية تعمل ✅</div></div>`;
+  updateHomeDemo();
+}
+
+function setFilter(fk){
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  const chip=document.querySelector(`.filter-chip[data-filter="${fk}"]`);if(chip)chip.classList.add('active');
+  if(map&&placesService)searchNearby(fk);
+}
+
+function updateHomeVets(results,cfg){
+  const el=document.getElementById('home-vets');
+  if(!el)return;
+  el.innerHTML=results.slice(0,4).map(p=>`
+    <div class="vet-card" onclick='openPlaceDetail(${JSON.stringify(p)},${JSON.stringify(cfg)})'>
+      <div class="vet-card-img">${cfg.emoji}${p.opening_hours?`<span class="vet-badge ${p.opening_hours.open_now?'':'emergency'}">${p.opening_hours.open_now?'مفتوح':'مغلق'}</span>`:''}</div>
+      <div class="vet-card-body"><h4>${p.name}</h4><div class="vet-type">${p.vicinity||''}</div><div class="vet-rating"><span class="stars">⭐</span>${p.rating||'—'}</div><div class="vet-dist">📍 ${calcDist(userLat,userLng,p.geometry?.location?.lat(),p.geometry?.location?.lng())} كم</div></div>
+    </div>`).join('');
+}
+
+function updateHomeDemo(){
+  const cards=[
+    {name:'عيادة الحيوانات المركزية',type:'عيادة بيطرية',dist:'0.8 كم',rating:'4.8',emoji:'🏥',open:true},
+    {name:'مستشفى الرياض للحيوانات',type:'مستشفى بيطري',dist:'1.2 كم',rating:'4.6',emoji:'🏥',open:false},
+    {name:'عيادة طوارئ 24 ساعة',type:'طوارئ بيطرية',dist:'2.1 كم',rating:'4.5',emoji:'🚨',open:true},
+  ];
+  const el=document.getElementById('home-vets');
+  if(!el)return;
+  el.innerHTML=cards.map(v=>`<div class="vet-card" onclick="navTo('map')"><div class="vet-card-img">${v.emoji}<span class="vet-badge ${v.open?'':'emergency'}">${v.open?'مفتوح':'مغلق'}</span></div><div class="vet-card-body"><h4>${v.name}</h4><div class="vet-type">${v.type}</div><div class="vet-rating"><span class="stars">⭐</span>${v.rating}</div><div class="vet-dist">📍 ${v.dist}</div></div></div>`).join('');
+}
+
+// ================================================================
+// MODALS & UTILS
+// ================================================================
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(e,id){if(e.target===document.getElementById(id))closeModalById(id);}
+function closeModalById(id){document.getElementById(id).classList.remove('open');}
+function selectPay(el){el.closest('.pay-options').querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+// ================================================================
+// INIT
+// ================================================================
+init();
+</script>
+</body>
+</html>
